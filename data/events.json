@@ -1,0 +1,93 @@
+[
+  {
+    "id": "los-bronces",
+    "category": "Medio ambiente",
+    "region": "Región Metropolitana",
+    "title": "Alerta sanitaria por derrame en Los Bronces",
+    "short": "Derrame en Los Bronces",
+    "image": "andes",
+    "summary": "El Gobierno decretó alerta sanitaria en la Región Metropolitana tras una nueva descarga de residuos mineros en un afluente del río Mapocho.",
+    "evidence": [7, 41, 1145],
+    "scores": [4, 4, 4, 4, 3],
+    "reason": "Alerta regional, descarga en un afluente y suspensión de la faena. Se incluyen titulares sobre la alerta sanitaria, no todas las noticias que mencionan la mina.",
+    "refs": [7, 16, 27, 41, 52, 59, 67, 80, 85, 96, 138, 163, 236, 1145]
+  },
+  {
+    "id": "la-cruz",
+    "category": "Emergencias",
+    "region": "Valparaíso",
+    "title": "Incendio forestal en La Cruz motivó una orden de evacuación",
+    "short": "Incendio forestal en La Cruz",
+    "image": "bosque",
+    "summary": "Cooperativa informó que Conaf y Bomberos trabajaban en el incendio Población 28 de Marzo. El balance preliminar estimaba 4,8 hectáreas de vegetación afectadas.",
+    "evidence": [119],
+    "scores": [4, 4, 3, 3, 1],
+    "reason": "Orden de evacuación y combate activo en la fecha del reporte. La superficie es preliminar y solo hay una fuente en la muestra.",
+    "refs": [119]
+  },
+  {
+    "id": "puerto-montt",
+    "category": "Reconstrucción",
+    "region": "Los Lagos",
+    "title": "Anuncian ayudas tras el tornado en Puerto Montt",
+    "short": "Tornado en Puerto Montt",
+    "image": "sur",
+    "summary": "El Ministerio de Vivienda detalló apoyos para las familias con daños en sus viviendas. Los alcaldes de Puerto Montt y Puerto Varas pidieron un plan de prevención de tornados.",
+    "evidence": [122, 196, 253],
+    "scores": [4, 3, 4, 1, 3],
+    "reason": "Daños habitacionales, ayudas de emergencia y solicitudes de prevención. Se agrupa la respuesta al tornado, incluidas las alertas.",
+    "refs": [122, 196, 253, 513, 1990]
+  },
+  {
+    "id": "antofagasta",
+    "category": "Clima",
+    "region": "Antofagasta",
+    "title": "Alerta roja por calor intenso en Antofagasta",
+    "short": "Calor extremo en Antofagasta",
+    "image": "sol",
+    "summary": "Senapred emitió una alerta por calor en la región. El pronóstico recogido por ADN Radio anticipaba máximas de hasta 37 °C para el domingo 20 de diciembre.",
+    "evidence": [165, 282],
+    "scores": [3, 4, 3, 2, 1],
+    "reason": "Alerta regional con riesgo de exposición al calor. El pronóstico no es una medición observada. Solo se incluyen notas que identifican Antofagasta.",
+    "refs": [165, 282]
+  },
+  {
+    "id": "penaflor",
+    "category": "Servicios básicos",
+    "region": "Región Metropolitana",
+    "title": "Corte de agua programado en un sector de Peñaflor",
+    "short": "Corte de agua en Peñaflor",
+    "image": "agua",
+    "summary": "Aguas Andinas anunció una suspensión de ocho horas el lunes 21 de diciembre por trabajos técnicos. La medida abarcaba un sector de la comuna.",
+    "evidence": [1544, 1873],
+    "scores": [2, 3, 3, 0, 1],
+    "reason": "Interrupción temporal de un servicio básico con alcance local. Se exige identificación de la comuna en el titular o la bajada.",
+    "refs": [1544, 1873]
+  },
+  {
+    "id": "llanquihue",
+    "category": "Transporte",
+    "region": "Los Lagos",
+    "title": "Dos nuevos trenes refuerzan el servicio entre Llanquihue y Puerto Montt",
+    "short": "Trenes en Llanquihue",
+    "image": "sur",
+    "summary": "Cooperativa informó que EFE incorporó dos trenes al recorrido que conecta Llanquihue, Puerto Varas y Puerto Montt como parte de su plan de verano.",
+    "evidence": [1022],
+    "scores": [1, 1, 3, 0, 1],
+    "reason": "Refuerzo de transporte entre tres comunas sin emergencia asociada.",
+    "refs": [1022]
+  },
+  {
+    "id": "buses",
+    "category": "Transporte",
+    "region": "Los Lagos",
+    "title": "Puerto Montt incorpora 20 buses eléctricos al transporte público",
+    "short": "Buses eléctricos en Puerto Montt",
+    "image": "sur",
+    "summary": "La Tercera informó de una inversión de 2.531 millones de pesos para sumar 20 buses eléctricos al transporte público en Puerto Montt.",
+    "evidence": [10],
+    "scores": [1, 1, 2, 1, 2],
+    "reason": "Inversión local en movilidad eléctrica sin interrupción de servicio reportada.",
+    "refs": [10]
+  }
+]

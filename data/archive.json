@@ -1,0 +1,211 @@
+{
+  "commit": "d5c78af8a5a833bb1aefe49f7ca329434400604b",
+  "cut": "2026-12-21T12:47:00-03:00",
+  "total": 2376,
+  "media": [
+    "24 Horas",
+    "ADN Radio",
+    "BioBioChile",
+    "CNN Chile",
+    "Ciper",
+    "Cooperativa",
+    "Diario Financiero",
+    "El Ciudadano",
+    "El Desconcierto",
+    "El Mostrador",
+    "Emol",
+    "Ex-Ante",
+    "Interferencia",
+    "La Cuarta",
+    "La Nación",
+    "La Tercera",
+    "Meganoticias",
+    "Publimetro",
+    "T13",
+    "The Clinic"
+  ],
+  "articles": [
+    {
+      "ref": 7,
+      "source": "La Tercera",
+      "title": "Gobierno declara alerta sanitaria tras nueva descarga de material contaminante al río San Francisco",
+      "link": "https://www.latercera.com/nacional/noticia/minsal-declara-alerta-sanitaria-tras-nueva-descarga-de-material-contaminante-al-rio-san-francisco/",
+      "date": "2026-12-19T17:08:12+00:00"
+    },
+    {
+      "ref": 16,
+      "source": "ADN Radio",
+      "title": "Gobierno anuncia alerta sanitaria tras derrame de Anglo America: esto dijeron sobre el racionamiento de agua",
+      "link": "https://www.adnradio.cl/2026/12/19/gobierno-anuncia-alerta-sanitaria-tras-derrame-de-anglo-america-esto-dijeron-sobre-el-racionamiento-de-agua/",
+      "date": "2026-12-19T16:05:19+00:00"
+    },
+    {
+      "ref": 27,
+      "source": "Meganoticias",
+      "title": "Declaran alerta sanitaria tras nueva descarga de 'materiales peligrosos' desde el mineral Los Bronces al estero San Francisco",
+      "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQVEVabmxLUFN0dFcyZUJIWWJSRFhoM0Z1UEE1YUVaeGxTa213Nm5MWGo1NF9ReWJkODlwclFKTV82V1pHdUV3LW8xTlZ4b3BVMU9tUS1ZWXJMaE1jaVlkSVJQSWJyeXlYSk53UmNCZUtMbHFDRHVXTTI4MUJHeFpnNzFPQ09lMUVWMGUzdU4wRmxXM0pzXzFBMnR4WGhtV1hLOWZ1NjJoWEs5bDlnVnF3LUJxLWV5REZKZk9qVnNoZ3JaRmgyUEFoR3EyZ25naHp0RXRGNjdiOFhGTS1HNWdXSzlrc9IB6AFBVV95cUxPRXU1Wkp1bFQtajBBV3VvN1ctTDJ1NXBPWktoTEtpUVdfQWNqQ1Z5WUY2REpOLVVsT0xxLUc2LUs1a0JzVU5Xd3hOWFc3RkZ4cExqTTJzNzhuSHZNdkl4QXRDRU9CMHJDRGFObzlwLUJjcVBEN29uNmJrWmZPSDEwTHROOHMxQi1rZkdjSWhHSEZWVkgyQkI5N25GT05ubldMRmlUNjM1YWdGZFhNVG9URUw1Q19fM2xxV3Q1ZHZhT3NlZlliT293b1RaemtJdjJ5WWExeFJjY0plWnhic2R0d1VLQTVYdjND?oc=5",
+      "date": "2026-12-19T16:14:00+00:00"
+    },
+    {
+      "ref": 41,
+      "source": "Cooperativa",
+      "title": "Alerta sanitaria y paralización de Los Bronces por 10 días tras nuevo derrame al Mapocho",
+      "link": "https://www.cooperativa.cl/noticias/pais/medioambiente/contaminacion/alerta-sanitaria-y-paralizacion-de-los-bronces-por-10-dias-tras-nuevo/2026-12-19/125036.html",
+      "date": "2026-12-19T15:50:36+00:00"
+    },
+    {
+      "ref": 52,
+      "source": "ADN Radio",
+      "title": "Alerta sanitaria en la Región Metropolitana tras derrame Anglo American: qué es, para qué sirve y qué implica",
+      "link": "https://www.adnradio.cl/2026/12/19/alerta-sanitaria-en-la-region-metropolitana-que-es-para-que-sirve-y-que-implica-para-la-poblacion/",
+      "date": "2026-12-19T18:08:05+00:00"
+    },
+    {
+      "ref": 59,
+      "source": "The Clinic",
+      "title": "Gobierno decreta alerta sanitaria tras nuevo derrame de Anglo American y descarta riesgo inminente de racionamiento de agua",
+      "link": "https://www.theclinic.cl/2026/12/19/gobierno-decreta-alerta-sanitaria-tras-nuevo-derrame-de-anglo-american-y-descarta-riesgo-inminente-de-racionamiento-de-agua/",
+      "date": "2026-12-19T16:35:32+00:00"
+    },
+    {
+      "ref": 67,
+      "source": "BioBioChile",
+      "title": "Gobierno declara alerta sanitaria para RM tras nuevos derrames de Anglo American",
+      "link": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxPc0E1Mi12eDRwOHNBWmNlYktZN0dFYkpOaGFpam1jRlY3aHNQU2Y3dWRDcmtKY1JWUC1XVmVpTGtiNTNVYzZKOWEtVEtyZlk2V0FnZ1h1NE5IZzFIWEV5YkhSbHg3RDcwU1p4YVd1aS1kUENSTHllV1dzMWY0VmIyUnJfR1E1TjNKc29RUzZQeEJydE9JLUJFbVR6aDdDOVFkU1NtV21lSVcwWFp6eG51OFd5MC1iWjBiUUMzSmFCbm9zR185TUg4Rks5ME1NQ1VoRzlfcFZ4TkI1RW5EbFdTLU5qdldlWGpVcEJCMWZRZURQUG5hakNYUGJ6RHp1QnM?oc=5",
+      "date": "2026-12-19T16:35:29+00:00"
+    },
+    {
+      "ref": 80,
+      "source": "T13",
+      "title": "Ministerio de Salud decreta Alerta Sanitaria por derrame de Los Bronces",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNclhMQmM1SnVuRTBWSG5EaFlFNTkyTjFvTUlCbC1XdjkwYTVsd3AxUVRQUmJjMF85UWMtMTNEZFcwZkIybmVqMFVqT0tOV1FHYUJxQUlNdFNlVThnYTVZcEpPT1FSc0F0RGJkUHRHZndXcDBsYW1WYlV6VkNObE4xelhsaGdrNFprNHNvRWp0UElROTZwYnpPSkxkSlRIMGV6STRGYzlfM1hqUQ?oc=5",
+      "date": "2026-12-19T17:05:56+00:00"
+    },
+    {
+      "ref": 85,
+      "source": "24 Horas",
+      "title": "Decretan Alerta Sanitaria en la Región Metropolitana por emergencia ambiental de Los Bronces",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPRFZod0dKcWFXUmZqYW9tNnBiNkJfdWFnSHdXa2U2NFpyLUZ5QjJSaXVnSnNxcEZHUGFJLVJhdEZ5aDhWLWI1bGp5R3ZiMzNKQXN1SHlNZkppSVB3WF9uQnAyVHNsUW9lVVUtLUJBZ3hHNHFhZkdsTGJNNGNVX0w0a2w3YXI2U0IwazJXNEQxYjlxNUJqS255cEJIUW5tQXVRdXFyYUEzeWRCWTFZOHdNbUZB?oc=5",
+      "date": "2026-12-19T16:41:00+00:00"
+    },
+    {
+      "ref": 96,
+      "source": "CNN Chile",
+      "title": "Seremi de Salud decreta alerta sanitaria en la Región Metropolitana por emergencia de Los Bronces",
+      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQZTVQUXhXUHBNRjU0SDJWaE5KcVowMDc4V1JXZ0VLOW13R19qa0YteTZKUlBzMF8yeGRXSWZlcFRuNEtPZGtndWF3WG0zdjZfVElIUGJCZXZsdnVEUTBySzBsWUlRRDh2SEpNTWk1WnQyWjVYejNpXzVtWWsxd0ZyNlNxdUt6ek1xal9qTHo0OUFvMnVwcy1XYXBUQjNWQXlTUHlOZGpZb3NZZ1poVlBXTGdGZ0lmSHJLUngwVW1OaXhuR1BRWlRv?oc=5",
+      "date": "2026-12-19T16:46:08+00:00"
+    },
+    {
+      "ref": 138,
+      "source": "La Cuarta",
+      "title": "Gobierno decreta alerta sanitaria en la Región Metropolitana tras nuevo derrame de Anglo American",
+      "link": "https://www.lacuarta.com/chile/noticia/gobierno-decreta-alerta-sanitaria-en-la-region-metropolitana-tras-nuevo-derrame-de-anglo-american/",
+      "date": "2026-12-19T18:50:43+00:00"
+    },
+    {
+      "ref": 163,
+      "source": "24 Horas",
+      "title": "Decretan Alerta Sanitaria en la Región Metropolitana por emergencia ambiental de Los Bronces",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPRFZod0dKcWFXUmZqYW9tNnBiNkJfdWFnSHdXa2U2NFpyLUZ5QjJSaXVnSnNxcEZHUGFJLVJhdEZ5aDhWLWI1bGp5R3ZiMzNKQXN1SHlNZkppSVB3WF9uQnAyVHNsUW9lVVUtLUJBZ3hHNHFhZkdsTGJNNGNVX0w0a2w3YXI2U0IwazJXNEQxYjlxNUJqS255cEJIUW5tQXVRdXFyYUEzeWRCWTFZOHdNbUZB0gG3AUFVX3lxTE5oTlMwMnI3MGM4WU9pdV93dE1jSHczdWRZc1BJSDNycUlrTUJkLVRyb0VpaXdqNFk1d2pmeXd4T0JlMEtrZ2tmZ3NCc2ZWSEF5LVcwdW9aQ2M0MFNpQjZIZS16UmdDMUs2Wk1oLTFKT2RTT2otNGU0VU8teEdnRUhvZHFYdmREaUZCVVJjZ1dNYmRXTEtCUEpZamxuYzBqcW5mRDN0a0R4V0lBWlJ1VUtaa3Ntaktjdw?oc=5",
+      "date": "2026-12-19T16:41:00+00:00"
+    },
+    {
+      "ref": 236,
+      "source": "El Mostrador",
+      "title": "Salud decreta alerta sanitaria en la Región Metropolitana por vertimientos de minera Los Bronces",
+      "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNbERXWUthYmNiLXFqTDBKX1RlZG5wZ2FMZklkU1p5ZFNDUE00OVRGbXRwZ0pkeW0wWjlwWGlpTWxITndjN2I1WGdJSTBrdExVbF9BLXBSYmRiV2ZpWktkcEZ2UEJ4b1VZMzZ0SzRCdURKMGhJdzFValI2clR5UDI4WGFQTy12aUxVanlwanVNUkhaU3lTVkVCYVNIdl9WbmY2cllDeXRmS3hHVmNkbGI0SVRfOVFKNTBHVTI4TGlSbmhzT0txbXJqdHJHRjFxOTR3c3lDNy0zRTE4dDJO?oc=5",
+      "date": "2026-12-19T19:25:04+00:00"
+    },
+    {
+      "ref": 1145,
+      "source": "ADN Radio",
+      "title": "Alerta Sanitaria en la RM: Las 4 claves sobre el agua potable, verduras y la desembocadura del Mapocho",
+      "link": "https://www.adnradio.cl/2026/12/20/alerta-sanitaria-en-la-rm-las-4-claves-sobre-el-agua-potable-verduras-y-la-desembocadura-del-mapocho/",
+      "date": "2026-12-20T20:02:41+00:00"
+    },
+    {
+      "ref": 119,
+      "source": "Cooperativa",
+      "title": "Conaf aún combate el incendio forestal que anoche motivó una orden de evacuación en La Cruz",
+      "link": "https://www.cooperativa.cl/noticias/pais/desastres-naturales/incendios-forestales/conaf-aun-combate-el-incendio-forestal-que-anoche-motivo-una-orden-de/2026-12-19/161354.html",
+      "date": "2026-12-19T19:13:54+00:00"
+    },
+    {
+      "ref": 122,
+      "source": "Cooperativa",
+      "title": "Puerto Montt: Gobierno apura tarjeta de 50 UF y bonos de hasta 1,5 millones para afectados por el tornado",
+      "link": "https://www.cooperativa.cl/noticias/pais/desastres-naturales/puerto-montt-gobierno-apura-tarjeta-de-50-uf-y-bonos-de-hasta-1-5/2026-12-19/152130.html",
+      "date": "2026-12-19T18:21:30+00:00"
+    },
+    {
+      "ref": 196,
+      "source": "La Tercera",
+      "title": "Alcaldes de Puerto Montt y Puerto Varas exigen plan nacional de prevención de tornados con radares meteorológicos",
+      "link": "https://www.latercera.com/nacional/noticia/alcaldes-de-puerto-montt-y-puerto-varas-exigen-plan-nacional-de-prevencion-de-tornados-con-radares-meteorologicos/",
+      "date": "2026-12-19T20:48:31+00:00"
+    },
+    {
+      "ref": 253,
+      "source": "Meganoticias",
+      "title": "Entregarán bonos de hasta $1,5 millones: Las ayudas que entregará el Gobierno para damnificados por tornado en Puerto Montt",
+      "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNN0wtQ2VhRlhOY0Z4bEdMeVUxOWZWbzZvUkxZUTN3SFhWM3otbEJTcFp4SXd3ejRUNk9GVnd3RHpPelFlTEF5cnBzNFI5el96VVVKYVROSzc0Q1BvMDFURnB0UDEyRGFULW41VUc5aHBabTg5NXFESG9YYnpPdjNZcGtmMXJQQU5QRlZsZERvN3FoMC16QlNaNWpKV2FURjZhUllaX09LOXB6WEg1cXVfdm8zRXREQzk1VC03Rkdad25xN2ltMlRwd2YyZ0pBOUg3aE1FY3BEek9WN1JmWkHSAeMBQVVfeXFMUG1WQTYwYi00aUJwTlZxSUdPRGlvOEZSTDZ4TzFhLUZtUVlaS21uSDA1Q1kzSThLM1B2bjYwMWFRb1h5Wm1QME5hR3FETUFfbFEzYkxTY2oyM2R1WHZac0p0YURaejZuZy1SUzJzclFXbU9uSkZnaEczZkwwNzJDcWFhUXVsVkJrYTkteWlOcU5yOTF5TDI1ZVMzTTRNMzhTby1taGlmMkE3RFRZYUp5VndLRnYxcXVhdXRBZHVVLVlaOWZ1WUdOWGd4OEY0blBxd3JOOEMySElENnBIMC15dTJiYVk?oc=5",
+      "date": "2026-12-19T20:48:00+00:00"
+    },
+    {
+      "ref": 513,
+      "source": "Meganoticias",
+      "title": "Alcaldes de Puerto Montt y Puerto Varas exigen política nacional contra tornados",
+      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNbG9pM3o4MEIyblkxMTlBdEV3b2tMTGZnbUZpUTJaMWtib1ZFai1tcjJscnU2OEFXWmFzUl9PUUVIQlZrWFhrdnVTbTM5NUkxRzdKc21lMVNXQlA1ZVNpdGFxSWdPY3ZpUEFQWjFuS3FucDFUZkZjeEhIbzZWNHZRN3lwV3lUelI5Rlhndkh4WF9ZMXBaQmF6b2g4WFdWekswM3NabUJOdC1QWnN4RmhPV1FRSDUtLW5yaXdBMzk5Q1M3ZzVEdDEzMNIBzgFBVV95cUxQZ0NZSWdmZVdKb3hUV2RWVms4SkFxblZZR1ZFZ0xuYzlKTzF5Y0kxN1ZRT1RtY0pnZTVZOFJfOUJMXzZXQWI2Wm45OTV6VVBxWnFsc2toWDNZSHdReWFoUlNvNm45YnBPS1hUU0RnRHVGOFRoUk9fTHF3d3hQb3p2cjZVME1OTXRTclRxN281TXJySDdYbHpWV25zSE5xY2xCa3NJc1pYX3hLOVdfanNjUUNFblJ6YVp5TDZwcnkyUkxOR1dnN1EwMkt3MjBXUQ?oc=5",
+      "date": "2026-12-20T01:58:00+00:00"
+    },
+    {
+      "ref": 1990,
+      "source": "BioBioChile",
+      "title": "Tornado en Puerto Montt: alcalde afirma que Alerta Roja se activó tarde y Senapred defiende protocolos",
+      "link": "https://news.google.com/rss/articles/CBMijgJBVV95cUxNckVqR0cxV0UwbGxzQjlMNjlVdEtPZ3FQcXIxOEZ0bWphMENzaW1RMjljdzNvU2lKWjZEOGU2NG1kWkJ3bW05NS1qYlM2Y0RyRWJkOHU1Q0I3ellvdjczUEpMNE9ha1BKVXZUR01LNlN5NDR1THFnWEZnZ0N3ZHl6ZGE5cnREQ1pNaV9ZYlM2REtjb2lmM19zc0V2RFlfczFDQkthV0EzV3huR0cyaHFkUFd4MGlUSlV5c3ViWUE0RFFpX2RTYVZwUHJ6OTVoNXlMbEFaaDYzM09USENPUnc2Sk1pbUc5ekl5SkRCeE91YVVlem5ycXNhdUZuNkFIb24yVGpQbEJiZE1HNUtUVEE?oc=5",
+      "date": "2026-12-21T12:12:24+00:00"
+    },
+    {
+      "ref": 165,
+      "source": "24 Horas",
+      "title": "Declaran Alerta Roja por calor intenso en región de Antofagasta",
+      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQQjFMRC05d0NYelhDYTBQSjl5VkNzb3BnQ2dyWkVYcVlwMEE4QzdOVm8xdHhRMWphVUd1QmZremlMbUotUWtxTUpPc2lwZW5LelJQWWZDOTNBalFlbWRRVDhvYUF6VXkzUXN3OWVIOGk5S2tuZEMzT3BmSTE1NTNpVHotSzltMVBGbmhIOER4Q3p5SEcwdHRpRUVPMkLSAaIBQVVfeXFMTV9PekdLRGxSbjVVWFpzLXJXZ0VuRlpSVGUzV2xLamVJUmdvT0p6cGY2Um1yN1c5V2VxUEZDeDBsQ0MwZU0wVk40MkxkWThQLXNEMi1JSzZEWjQzZ25NZEU0NEZzZ0VySWpVdGpkV3VHQzdMaXlyNmUwNS1VZ1NxWWREaGlaUUtMbWJZS21mTmV6MF93TmxYd3ppdXpDYnN1QzFR?oc=5",
+      "date": "2026-12-19T18:52:00+00:00"
+    },
+    {
+      "ref": 282,
+      "source": "ADN Radio",
+      "title": "Senapred emite alerta para la región de Antofagasta por calor extremo: temperaturas podrían alcanzar los 37 °C este domingo",
+      "link": "https://www.adnradio.cl/2026/12/19/senapred-emiten-alerta-para-la-region-de-antofagasta-por-calor-extremo-temperaturas-podrian-alcanzar-los-37-c-este-domingo/",
+      "date": "2026-12-19T22:50:57+00:00"
+    },
+    {
+      "ref": 1544,
+      "source": "ADN Radio",
+      "title": "Corte de agua en la Región Metropolitana: Aguas Andinas confirma suspensión de ocho horas en esta comuna este lunes",
+      "link": "https://www.adnradio.cl/2026/12/20/corte-de-agua-en-la-region-metropolitana-aguas-andinas-confirma-suspension-de-ocho-horas-en-esta-comuna-este-lunes/",
+      "date": "2026-12-21T01:55:08+00:00"
+    },
+    {
+      "ref": 1873,
+      "source": "CNN Chile",
+      "title": "Corte de agua se extenderá por cerca de 8 horas en Peñaflor este lunes: Revisa el tramo afectado",
+      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQT1BLb0NKNmdFQ1lnbllmZnNBRzQ2TkRmZllNTEtyaGlJczNYeERfZGpEYVhUQVN4a0ZDZUluM3FZU0JfODBlQzA5ZkVzb1VBZC1YRjY1ZGx2Y1p5NmFLdENBX3lZZkM5N3g5cnhobTZIeXFhamN2eklCX0s3TU5Dc1ozS2ZkZUktNUM2S2hRVnV3dTZCa1VjRkdKdkExMlVrZGlWVkVtWU90UWtvbVZId01mTUNVSkRxcjc0R1ptX09kT3RZ?oc=5",
+      "date": "2026-12-21T11:34:43+00:00"
+    },
+    {
+      "ref": 1022,
+      "source": "Cooperativa",
+      "title": "Dos nuevos trenes refuerzan servicio Llanquihue-Puerto Montt",
+      "link": "https://www.cooperativa.cl/noticias/pais/transportes/ferrocarriles/dos-nuevos-trenes-refuerzan-servicio-llanquihue-puerto-montt/2026-12-20/144341.html",
+      "date": "2026-12-20T17:43:41+00:00"
+    },
+    {
+      "ref": 10,
+      "source": "La Tercera",
+      "title": "Puerto Montt suma 20 buses eléctricos al transporte público con inversión de $2.531 millones",
+      "link": "https://www.latercera.com/nacional/noticia/puerto-montt-suma-20-buses-electricos-al-transporte-publico-con-inversion-de-2531-millones/",
+      "date": "2026-12-19T15:48:19+00:00"
+    }
+  ]
+}
