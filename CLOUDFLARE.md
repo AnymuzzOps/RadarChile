@@ -28,30 +28,26 @@ npm run test:browser -- http://localhost:8787
 
 Para la administración local de Wrangler, definir ADMIN_TOKEN en un archivo privado `.dev.vars`. Usar claves independientes para pruebas y producción. Una respuesta satisfactoria del programador indica ejecución. Verificar por separado el resultado de cada descarga en /api/health. Un fallo documentado de acceso también es una ejecución válida del monitor.
 
-## 2. Configurar recursos remotos
+## 2. Preparar GitHub Actions
 
-```bash
-npx wrangler login
-npx wrangler whoami
-npx wrangler d1 create radarchile
-```
+La publicación queda deshabilitada si falta la variable de repositorio `DEPLOY_ENABLED` o su valor es distinto de `true`. Mantenerla ausente hasta la autorización del primer despliegue. Tanto el evento push como la ejecución manual comprueban esta condición. El PR solo ejecuta validaciones.
 
-Introducir el database_id devuelto en `wrangler.jsonc`, conservando el binding DB. Si ya existe una base adecuada, utilizar su identificador. Las migraciones numeradas son la autoridad del esquema. No usar solo schema.sql, que conserva la estructura inicial para las pruebas. La primera migración crea las observaciones y la segunda añade salud, incidencias, caché de permisos, agrupaciones, orden editorial y auditoría.
+1. En Cloudflare, elegir la cuenta del plan Workers Free, copiar su **Account ID** y comprobar que hay un subdominio workers.dev disponible. En **Storage & databases → D1 SQL** buscar la base `radarchile`. Si existe, copiar su UUID. Solo si no existe, crearla una vez con **Create database** y el nombre exacto `radarchile`. Reservar el nombre del Worker del mismo modo. Si ya existe, confirmar que pertenece a esta aplicación antes de habilitar la publicación. Desactivar compilaciones automáticas paralelas en Cloudflare.
+2. En **My Profile → API Tokens → Create Token → Custom token**, limitar **Account Resources** a esa cuenta. Conceder **Account → Workers Scripts → Edit** para publicar y consultar horarios, **Account → D1 → Edit** para verificar la base y migrar y **Account → Account Settings → Read** para la información de cuenta. Usar workers.dev sin rutas de zona. No conceder permisos de DNS ni usar la clave global.
+3. En GitHub, **Settings → Actions → General**, permitir Actions y las acciones oficiales de GitHub. Mantener permisos de lectura de contenido. En **Settings → Environments** crear `production`, limitar los despliegues a la rama `main` y, si el plan lo permite, añadir revisores requeridos. En **Environment secrets** añadir `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. En **Environment variables** añadir `D1_DATABASE_ID` con el UUID. Si el plan no admite entornos en un repositorio privado, comprobar disponibilidad antes de habilitar CD. No contratar mejoras automáticamente.
+4. En **Settings → Secrets and variables → Actions → Variables** mantener `DEPLOY_ENABLED` en `false` durante las pruebas. Configurar la regla de protección de main para exigir el trabajo `checks`. Para evitar cargos de GitHub Actions, revisar minutos incluidos y fijar presupuesto cero con bloqueo de gastos en repositorios privados.
+5. Una vez autorizado el primer despliegue, cambiar la variable de repositorio `DEPLOY_ENABLED` a `true`. En **Actions → RadarChile CI y despliegue → Run workflow** seleccionar `main`. A partir de entonces cada push a main ejecuta el proceso. Volver a false para impedir nuevas publicaciones. No cancela una ejecución en curso.
+6. Después de la primera publicación, en Cloudflare **Workers & Pages → radarchile → Settings → Variables and Secrets** añadir `ADMIN_TOKEN` de tipo Secret, aleatorio y de al menos 24 caracteres. Guardarlo en un gestor de secretos. La API administrativa queda cerrada si falta. Restringir el panel con Access si está disponible. Este secreto es del Worker y no se entrega al frontend.
 
-```bash
-npx wrangler d1 migrations apply radarchile --remote
-npx wrangler d1 migrations list radarchile --remote
-npx wrangler deploy --dry-run --outdir .local/worker
-```
+### Seguridad de la publicación
 
-En la primera puesta en servicio se recomienda cambiar AUTO_PUBLISH a "false" hasta validar calidad en la región y revisar casos fronterizos. El valor incluido "true" permite publicación provisional automática. Si la cuenta está en el plan gratuito no activar opciones pagadas. El siguiente bloque realiza una publicación real cuando se ejecuta en una cuenta autorizada.
+El flujo usa Node 24 y Wrangler del lockfile. El grupo de concurrencia por referencia serializa main sin cancelar migraciones en curso. GitHub puede sustituir ejecuciones pendientes. Una comprobación de SHA rechaza la repetición de commits anteriores. El trabajo de publicación recompila el mismo commit tras las pruebas y usa credenciales solo en el paso remoto.
 
-```bash
-npx wrangler deploy
-npx wrangler secret put ADMIN_TOKEN
-```
+Mantener `wrangler.jsonc` en formato JSON estricto y conservar el marcador local. El script valida por API que nombre e ID coincidan y genera `wrangler.ci.json` temporal. El flujo nunca crea bases. Aplica solo migraciones pendientes de migrations/ y después publica una sola vez el Worker con dist/ y sus cron. El primer despliegue crea el Worker si no existe. La comprobación posterior consulta los horarios registrados por Cloudflare. Una discrepancia marca el trabajo como fallido aunque la versión ya esté publicada. La propagación puede tardar unos minutos.
 
-Introducir una clave aleatoria larga en el prompt y guardarla en un gestor seguro. Sin el secreto no se habilita el acceso a datos de administración. Restringir /admin y /api/admin con Cloudflare Access, limitar intentos de acceso y usar HTTPS en producción. El panel incluye un secreto compartido y auditoría por ficha, sin identidades individuales ni permisos por rol. No usar una variable con prefijo VITE para secretos.
+Usar migraciones aditivas, numeradas e inmutables, compatibles con la versión anterior. Probar restauración y exportar antes de cambios de riesgo. Si la publicación falla después de migrar, el esquema permanece aplicado. Corregir hacia delante y reejecutar main. Para las operaciones manuales de diagnóstico y respaldo de las secciones siguientes, usar Wrangler con una sesión autorizada y el UUID real en una copia local de la configuración, pasando `--config wrangler.ci.json` a los comandos remotos. Nunca subir esa copia.
+
+Seleccionar Workers Free y D1 Free, mantener Workers AI desactivado y reservar los tres cron de la cuenta para esta instalación. El flujo no modifica planes ni aprovisiona servicios de pago. El consumo depende de las visitas, las fuentes y el espacio acumulado. Al superar cuotas gratuitas puede interrumpirse el servicio.
 
 ## 3. Calendario y verificación
 

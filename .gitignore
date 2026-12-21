@@ -5,3 +5,8 @@ dist/
 .dev.vars
 .env*
 *.log
+.dev.vars.*
+wrangler.ci.json
+*.sqlite
+*.sqlite-*
+*.key
