@@ -1,0 +1,38 @@
+CREATE TABLE IF NOT EXISTS channels (
+ name TEXT PRIMARY KEY, checked TEXT, success TEXT, changed TEXT, next TEXT NOT NULL,
+ failures INTEGER NOT NULL DEFAULT 0, method TEXT, etag TEXT, modified TEXT,
+ status TEXT NOT NULL DEFAULT 'pending', error TEXT NOT NULL DEFAULT '', fetched INTEGER NOT NULL DEFAULT 0,
+ inserted INTEGER NOT NULL DEFAULT 0, interval INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS due ON channels(next);
+CREATE TABLE IF NOT EXISTS attempts (
+ id INTEGER PRIMARY KEY, channel TEXT NOT NULL, at TEXT NOT NULL, method TEXT NOT NULL,
+ url TEXT NOT NULL, status TEXT NOT NULL, code INTEGER, total INTEGER NOT NULL, added INTEGER NOT NULL,
+ error TEXT NOT NULL, duration INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS attempts_channel ON attempts(channel,id DESC);
+CREATE TABLE IF NOT EXISTS robots(
+ origin TEXT PRIMARY KEY, rules TEXT NOT NULL, expires TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS cases (
+ id TEXT PRIMARY KEY, data TEXT NOT NULL, status TEXT NOT NULL, updated TEXT NOT NULL,
+ edited INTEGER NOT NULL DEFAULT 0, version INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS cases_updated ON cases(status,updated DESC);
+CREATE TABLE IF NOT EXISTS audit (
+ seq INTEGER PRIMARY KEY, action TEXT NOT NULL, at TEXT NOT NULL, entry TEXT NOT NULL, payload TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS audit_case ON audit(entry,seq DESC);
+CREATE TABLE IF NOT EXISTS pins(slot INTEGER PRIMARY KEY CHECK (slot BETWEEN 1 AND 5), entry TEXT UNIQUE);
+CREATE TABLE IF NOT EXISTS membership (item INTEGER PRIMARY KEY, entry TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS grouped ON membership(entry);
+CREATE TABLE IF NOT EXISTS cursors(key TEXT PRIMARY KEY,value INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS signatures(fingerprint TEXT PRIMARY KEY, first_link TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS by_source ON items(source,date DESC);
+CREATE INDEX IF NOT EXISTS observed_channel ON items(source,observed);
+CREATE TRIGGER IF NOT EXISTS case_insert AFTER INSERT ON cases BEGIN
+ INSERT INTO audit(action,at,entry,payload) VALUES(NEW.status,NEW.updated,NEW.id,NEW.data);
+END;
+CREATE TRIGGER IF NOT EXISTS case_change AFTER UPDATE ON cases BEGIN
+ INSERT INTO audit(action,at,entry,payload) VALUES(NEW.status,NEW.updated,NEW.id,NEW.data);
+END;
