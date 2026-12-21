@@ -9,6 +9,16 @@ Plataforma de monitoreo de medios en Chile con React, TypeScript, Workers y D1. 
 - El plan de costos y las limitaciones se detallan en [VIABILIDAD.md](VIABILIDAD.md). El despliegue de prueba se hizo con D1 y Workers locales. No hay un dominio público, cuenta remota configurada ni servicios pagados.
 - Las imágenes son fotografías de contexto con licencia documentada. La portada de Los Bronces usa una fotografía de Torres del Paine rotulada como referencial. No es una foto de la mina. Ver [créditos](FOTOGRAFIAS.md).
 
+## Integración y despliegue continuo
+
+[GitHub Actions](.github/workflows/deploy.yml) valida PR hacia main, pushes a main y ejecuciones manuales. Ejecuta npm ci, typecheck, pruebas, compilación, Chromium, migraciones locales y empaquetado sin publicar. Solo main puede desplegar tras superar todas las comprobaciones.
+
+1. Preparar una única base D1 llamada `radarchile` y una cuenta Workers Free con tres horarios disponibles.
+2. Crear el entorno GitHub `production` restringido a main. Registrar los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` y la variable `D1_DATABASE_ID`. El token requiere edición de Workers Scripts y D1 y lectura de Account Settings, solo en esa cuenta.
+3. Mantener la variable de repositorio `DEPLOY_ENABLED` ausente o en `false` hasta recibir autorización. Después, habilitarla con `true` y ejecutar el workflow desde main. Configurar `ADMIN_TOKEN` en el Worker.
+
+Seguir la [guía de permisos, activación y recuperación](CLOUDFLARE.md). Frontend, API y tareas se publican juntos en un único Worker.
+
 ## Ejecución local
 
 Se recomienda Node 24.22 o posterior y npm 11. En la raíz del proyecto, con una terminal Bash, ejecutar lo siguiente.

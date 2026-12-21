@@ -1,0 +1,81 @@
+name: RadarChile CI y despliegue
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radarchile-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:wordpress
+      - run: npm run build
+      - name: Probar administración y portada con Chrome
+        run: |
+          export CHROME="$(command -v google-chrome)"
+          test -x "$CHROME"
+          npm run test:admin
+          MONITOR=off RADAR_DB=:memory: PORT=3540 node local.ts start &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3540/api/edition >/dev/null
+          npm run test:browser -- http://127.0.0.1:3540
+      - name: Validar cron, migraciones locales y paquete
+        run: |
+          node scripts/cloudflare.mjs check
+          npx --no-install wrangler d1 migrations apply radarchile --local
+          npx --no-install wrangler deploy --dry-run --outdir .local/worker
+
+  deploy:
+    needs: checks
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Validar destino, aplicar migraciones y publicar Worker con assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          node scripts/cloudflare.mjs prepare
+          trap 'rm -f wrangler.ci.json' EXIT
+          npx --no-install wrangler d1 migrations apply radarchile --remote --config wrangler.ci.json
+          npx --no-install wrangler deploy --config wrangler.ci.json
+          node scripts/cloudflare.mjs verify

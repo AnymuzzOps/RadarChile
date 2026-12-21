@@ -14,7 +14,8 @@
     "test:browser": "node tests/browser.mjs",
     "test:admin": "node tests/admin.mjs",
     "test:wordpress": "node --use-env-proxy --experimental-strip-types tests/wordpress.mjs",
-    "backup": "node --experimental-strip-types backup.ts"
+    "backup": "node --experimental-strip-types backup.ts",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=24"
