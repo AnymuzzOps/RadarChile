@@ -521,8 +521,9 @@ export const SOURCES: SourceDefinition[] = [
     shortName: 'Noticias Biobío',
     type: 'regional',
     region: 'Biobío',
-    homepage: 'https://noticiasbiobio.cl/',
-    feedUrl: 'https://noticiasbiobio.cl/feed/',
+    // El sitio anterior redirige públicamente a su nuevo dominio canónico.
+    homepage: 'https://biobionoticias.cl/',
+    feedUrl: 'https://biobionoticias.cl/feed/',
     feedKind: 'rss',
     maxItems: 15,
     description: 'Portal regional de la provincia de Biobío.',
