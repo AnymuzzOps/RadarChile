@@ -21,7 +21,7 @@ export async function refreshCommentary(db:SqlDb,ai:AiBinding,now:Date):Promise<
  if(previous?.value===hour)return;
  const edition=await readScheduledEdition(now);
  if(!edition)return;
- const items=edition.cover.map(id=>edition.stories.find(s=>s.id===id)!).filter(s=>s&&s.origin!=='Kimün').map(s=>({id:s.id,title:s.short.slice(0,120),insight:coverageInsight(s.id,s.articles)}));
+ const items=edition.cover.map(id=>edition.stories.find(s=>s.id===id)!).filter(s=>s&&s.origin!=='Kimün').map(s=>({id:s.id,title:s.short.slice(0,120),insight:coverageInsight(s.id,s.articles,false,s.eventStart)}));
  if(!items.length)return;
  const old=await getCommentary(db);
  if(items.every(i=>old.choices[i.id]?.fingerprint===i.insight.fingerprint))return;

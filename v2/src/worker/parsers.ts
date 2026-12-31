@@ -9,7 +9,7 @@ import {
   dateFromUrl,
   extractImageFromHtml,
   parseDateValue,
-} from './nlp';
+} from './nlp.ts';
 
 export interface RawItem {
   sourceId: string;
@@ -39,48 +39,110 @@ async function boundedText(res:Response, limit:number):Promise<string>{
     text+=decoder.decode(part.value,{stream:true});}
   return text+decoder.decode();
 }
-function validHost(url:URL){
-  if(url.protocol!=='https:' || url.username || url.password || url.port) return false;
-  return /^[a-z0-9.-]+$/i.test(url.hostname) && url.hostname.includes('.') &&
-    !/^(localhost|127\.|0\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(url.hostname);
+// Restrict redirects to the publisher's exact host or its www/apex alias.
+const MAX_REDIRECTS = 4;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const BLOCK_STATUSES = new Set([401, 403, 407, 429, 451]);
+function validHost(url: URL) {
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return false;
+  const host = url.hostname;
+  return /^[a-z0-9.-]+$/i.test(host) && host.includes('.') &&
+    !host.endsWith('.') && !/^\d+(?:\.\d+)+$/.test(host) &&
+    !/^(localhost|.*\.localhost|.*\.local)$/i.test(host);
 }
-async function checkRobots(url:URL, timeoutMs:number):Promise<void>{
-  if(!validHost(url)) throw Error('URL_no_permitida');
-  if((blockedUntil.get(url.origin)??0)>Date.now()) throw Error('pausa_por_estado_HTTP');
-  let rule=robots.get(url.origin);
-  if(!rule || rule.expires<Date.now()){
-    const robotUrl=url.origin+'/robots.txt';
-    const res=await fetch(robotUrl,{headers:{'user-agent':USER_AGENT},redirect:'manual',signal:AbortSignal.timeout(timeoutMs)});
-    if(!res.ok && res.status!==404) throw Error(`robots_HTTP_${res.status}`);
-    const text=res.status===404?'':await boundedText(res,512000);
-    if(/<html/i.test(text))throw Error('robots_ilegible');
-    rule={policy:robotsParser(robotUrl,text),expires:Date.now()+6*3600000};robots.set(url.origin,rule);
+function publisherHost(url: URL) {
+  return url.hostname.toLowerCase().replace(/^www\./, '');
+}
+async function redirectTarget(response: Response, current: URL, initial: URL, count: number): Promise<URL> {
+  const location = response.headers.get('location');
+  await response.body?.cancel();
+  if (count >= MAX_REDIRECTS) throw Error('demasiadas_redirecciones');
+  if (!location) throw Error('redireccion_sin_destino');
+  const next = new URL(location, current);
+  if (!validHost(next) || publisherHost(next) !== publisherHost(initial)) {
+    throw Error('redireccion_no_permitida');
   }
-  if(rule.policy.isAllowed(url.href,BOT)===false)throw Error('ruta_excluida_por_robots');
-  const delay=(rule.policy.getCrawlDelay(BOT)??0)*1000;
-  if(delay>0 && Date.now()-(lastFetch.get(url.origin)??0)<delay)throw Error('pausa_por_robots');
+  return next;
+}
+function rememberBlock(origin: string, response: Response) {
+  if (!BLOCK_STATUSES.has(response.status)) return;
+  const raw = response.headers.get('retry-after');
+  const retry = raw ? (Number.isFinite(Number(raw)) ? Number(raw) * 1000 : Date.parse(raw) - Date.now()) : 0;
+  blockedUntil.set(publisherHost(new URL(origin)), Date.now() + Math.max(6 * 3600000, retry || 0));
+}
+function checkBlocked(url: URL) {
+  if ((blockedUntil.get(publisherHost(url)) ?? 0) > Date.now()) throw Error('pausa_por_estado_HTTP');
+}
+async function checkRobots(url: URL, timeoutMs: number): Promise<void> {
+  if (!validHost(url)) throw Error('URL_no_permitida');
+  checkBlocked(url);
+  let rule = robots.get(url.origin);
+  if (!rule || rule.expires < Date.now()) {
+    const robotUrl = url.origin + '/robots.txt';
+    const initial = new URL(robotUrl);
+    let target = initial;
+    const signal = AbortSignal.timeout(timeoutMs);
+    let res: Response;
+    for (let count = 0; ; count++) {
+      checkBlocked(target);
+      res = await fetch(target.href, { headers: { 'user-agent': USER_AGENT }, redirect: 'manual', signal });
+      rememberBlock(target.origin, res);
+      if (!REDIRECT_STATUSES.has(res.status)) break;
+      target = await redirectTarget(res, target, initial, count);
+    }
+    if (!res.ok && res.status !== 404) {
+      rememberBlock(url.origin, res);
+      await res.body?.cancel();
+      throw Error('robots_HTTP_' + res.status);
+    }
+    const text = res.status === 404 ? '' : await boundedText(res, 512000);
+    if (res.status === 404) await res.body?.cancel();
+    if (/<html/i.test(text)) throw Error('robots_ilegible');
+    // The redirected robots file governs the origin whose robots.txt was requested.
+    rule = { policy: robotsParser(robotUrl, text), expires: Date.now() + 6 * 3600000 };
+    robots.set(url.origin, rule);
+  }
+  if (rule.policy.isAllowed(url.href, BOT) === false) throw Error('ruta_excluida_por_robots');
+  const delay = (rule.policy.getCrawlDelay(BOT) ?? 0) * 1000;
+  if (delay > 0 && Date.now() - (lastFetch.get(url.origin) ?? 0) < delay) throw Error('pausa_por_robots');
 }
 export async function fetchText(
   url: string,
   timeoutMs = 12000,
 ): Promise<{ ok: boolean; status: number; text: string; error: string | null; latencyMs: number }> {
-  const started=Date.now();
-  try{
-    const target=new URL(url); await checkRobots(target,Math.min(timeoutMs,9000));
-    lastFetch.set(target.origin,Date.now());
-    const response=await fetch(target.href,{
-      headers:{'user-agent':USER_AGENT,accept:'application/rss+xml, application/xml, text/xml, text/html, */*;q=0.8'},
-      redirect:'manual', signal:AbortSignal.timeout(timeoutMs)
-    });
-    if([401,403,407,429,451].includes(response.status)) {
-      const raw=response.headers.get('retry-after');const retry=raw?(Number.isFinite(Number(raw))?Number(raw)*1000:Date.parse(raw)-Date.now()):0;
-      blockedUntil.set(target.origin,Date.now()+Math.max(6*3600000,retry||0));
+  const started = Date.now();
+  try {
+    const initial = new URL(url);
+    let target = initial;
+    let response: Response;
+    const deadline = Date.now() + timeoutMs * 2;
+    for (let count = 0; ; count++) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw Error('timeout_redirecciones');
+      // Never fetch a redirect target without checking that exact URL's robots policy.
+      await checkRobots(target, Math.min(remaining, timeoutMs, 15000));
+      lastFetch.set(target.origin, Date.now());
+      const fetchBudget = deadline - Date.now();
+      if (fetchBudget <= 0) throw Error('timeout_redirecciones');
+      response = await fetch(target.href, {
+        headers: { 'user-agent': USER_AGENT, accept: 'application/rss+xml, application/xml, text/xml, text/html, */*;q=0.8' },
+        redirect: 'manual', signal: AbortSignal.timeout(Math.min(timeoutMs, fetchBudget)),
+      });
+      rememberBlock(target.origin, response);
+      if (!REDIRECT_STATUSES.has(response.status)) break;
+      target = await redirectTarget(response, target, initial, count);
     }
-    if(!response.ok)return {ok:false,status:response.status,text:'',error:`HTTP ${response.status}`,latencyMs:Date.now()-started};
-    const text=await boundedText(response,1500000);
-    if(/<!ENTITY/i.test(text))throw Error('entidad_no_admitida');
-    return {ok:true,status:response.status,text,error:null,latencyMs:Date.now()-started};
-  }catch(error){return {ok:false,status:0,text:'',error:error instanceof Error?error.message:'fetch_error',latencyMs:Date.now()-started};}
+    if (!response.ok) {
+      rememberBlock(initial.origin, response);
+      await response.body?.cancel();
+      return { ok: false, status: response.status, text: '', error: 'HTTP ' + response.status, latencyMs: Date.now() - started };
+    }
+    const text = await boundedText(response, 1500000);
+    if (/<!ENTITY/i.test(text)) throw Error('entidad_no_admitida');
+    return { ok: true, status: response.status, text, error: null, latencyMs: Date.now() - started };
+  } catch (error) {
+    return { ok: false, status: 0, text: '', error: error instanceof Error ? error.message : 'fetch_error', latencyMs: Date.now() - started };
+  }
 }
 
 // ───────────────────────────── Helpers XML ─────────────────────────────
@@ -660,7 +722,7 @@ export async function fetchSourceItems(source: SourceDefinition, options: FetchS
   const budget = options.hydrationBudget;
 
   if (source.feedKind === 'html') {
-    const page = await fetchText(source.feedUrl);
+    const page = await fetchText(source.feedUrl, source.id === 'mineduc' || source.id === 'elreportero' ? 20000 : 12000);
     if (!page.ok) {
       return { items: [], fetched: 0, excluded: 0, hydrationFetches: 0, status: page.status, error: page.error, latencyMs: page.latencyMs };
     }
@@ -701,7 +763,7 @@ export async function fetchSourceItems(source: SourceDefinition, options: FetchS
     };
   }
 
-  const page = await fetchText(source.feedUrl);
+  const page = await fetchText(source.feedUrl, source.id === 'mineduc' || source.id === 'elreportero' ? 20000 : 12000);
   if (!page.ok) {
     return { items: [], fetched: 0, excluded: 0, hydrationFetches: 0, status: page.status, error: page.error, latencyMs: page.latencyMs };
   }

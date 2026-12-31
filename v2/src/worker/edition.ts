@@ -1,5 +1,6 @@
 import type { SqlDb } from './db';
 import { listEvents } from './queries';
+import { inferEventStart } from '../shared/event-starts';
 import { rankForCover } from '../shared/edition-ranking';
 import { verifiedStories,remainingLiveStories } from './verified';
 import { SOURCES, CATEGORY_LABELS } from '../shared/sources';
@@ -20,7 +21,7 @@ export function historicalEdition():Edition {
  return {stories,cover:stories.slice(0,5).map(e=>e.id),cut:archive.cut,commit:archive.commit,total:archive.total,channels:[],direct:false};
 }
 type Poll={id:string;last_fetch_at:string|null;last_success_at:string|null;last_error:string|null;last_items:number;last_status:number|null}
-type News={id:string;event_id:string;source_id:string;title:string;url:string;published_at:string;fetched_at:string;name:string;type:string}
+type News={id:string;event_id:string;source_id:string;title:string;url:string;published_at:string;fetched_at:string;summary:string;name:string;type:string}
 function photoKey(title:string,category:string,region:string):string{
  const words=title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(/incendio|forestal|bosque/.test(words))return 'bosque';
@@ -31,9 +32,21 @@ function photoKey(title:string,category:string,region:string):string{
  if(category==='ambiente')return 'andes';
  return 'andes';
 }
-export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,monitorRoundMinutes=55):Promise<Edition>{
+async function collectRanking(db:SqlDb,now:Date,complete:boolean){
+ const first=await listEvents(db,{limit:complete?100:80,windowDays:7},now);
+ const events=[...first.events];
+ // Node publication can include the complete current ranking. Worker fallback
+ // limits query work; the UI identifies partial snapshots rather than concealing it.
+ if(complete)while(events.length<first.total&&events.length<1000){
+   const page=await listEvents(db,{limit:100,offset:events.length,windowDays:7},now);
+   if(!page.events.length)break;
+   events.push(...page.events);
+ }
+ return {...first,events,rankingComplete:events.length>=first.total};
+}
+export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,monitorRoundMinutes=55,fullRanking=false):Promise<Edition>{
  const [listed,polls,last]=await Promise.all([
-   listEvents(db,{limit:80,windowDays:7},now),
+   collectRanking(db,now,fullRanking),
    db.all<Poll>('SELECT id,last_fetch_at,last_success_at,last_error,last_items,last_status FROM sources'),
    db.first<{finished_at:string;status:string}>('SELECT finished_at,status FROM ingestion_runs WHERE finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 1'),
  ]);
@@ -46,11 +59,16 @@ export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,mo
  });
  const historic=historicalEdition();
 
- const ids=listed.events.map(e=>e.id),slots=ids.map(()=>'?').join(',');
- const [news,details]=ids.length?await Promise.all([
-  db.all<News>(`SELECT a.id,a.event_id,a.source_id,a.title,a.url,a.published_at,a.fetched_at,s.name,s.type FROM articles a JOIN sources s ON a.source_id=s.id WHERE a.event_id IN (${slots}) ORDER BY a.published_at ASC,a.id ASC`,ids),
-  db.all<{id:string;summary_article_ids:string}>(`SELECT id,summary_article_ids FROM events WHERE id IN (${slots})`,ids),
- ]):[[],[]] as [News[],{id:string;summary_article_ids:string}[]];
+ const ids=listed.events.map(e=>e.id);
+ const news:News[]=[],details:{id:string;summary_article_ids:string}[]=[];
+ for(let offset=0;offset<ids.length;offset+=80){
+   const batch=ids.slice(offset,offset+80),slots=batch.map(()=>'?').join(',');
+   const [n,d]=await Promise.all([
+     db.all<News>(`SELECT a.id,a.event_id,a.source_id,a.title,a.url,a.published_at,a.fetched_at,a.summary,s.name,s.type FROM articles a JOIN sources s ON a.source_id=s.id WHERE a.event_id IN (${slots}) ORDER BY a.published_at ASC,a.id ASC`,batch),
+     db.all<{id:string;summary_article_ids:string}>(`SELECT id,summary_article_ids FROM events WHERE id IN (${slots})`,batch),
+   ]);
+   news.push(...n);details.push(...d);
+ }
  const groups=new Map<string,News[]>();
  for(const a of news){const g=groups.get(a.event_id)??[];g.push(a);groups.set(a.event_id,g);}
  const summaries=new Map(details.map(d=>[d.id,d.summary_article_ids]));
@@ -72,7 +90,7 @@ export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,mo
   stories.push({id:e.id,category:CATEGORY_LABELS[e.category]??e.category,region:e.region,title:e.title,short,image,summary:e.summary||'Consulta las publicaciones vinculadas para conocer el acontecimiento.',
    evidence,scores,reason:'Puntaje automático de relevancia basado en indicadores verificables. No mide popularidad ni intención editorial.',refs:articles.map(a=>a.ref),
    articles,media:[...new Set([...expected.map(s=>s.name),...extras.map(a=>a.name)])],cut,origin:'RadarChile',...photos[image],
-   score:Math.round(e.scores.score),updated:e.lastArticleAt,count:new Set(articles.filter(a=>!a.official).map(a=>a.source)).size,automatic:true,coverage});
+   eventStart:inferEventStart(e.title,group.map(a=>({title:a.title,summary:a.summary,publishedAt:a.published_at,sourceName:a.name,url:a.url,official:a.type==='oficial'}))),score:Math.round(e.scores.score),updated:e.lastArticleAt,count:new Set(articles.filter(a=>!a.official).map(a=>a.source)).size,automatic:true,coverage});
  }
  const verified=verifiedStories(now,stories);
  const remaining=remainingLiveStories(stories);
@@ -80,5 +98,5 @@ export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,mo
  const ordered=rankForCover(current,now);
  const archived=[...remaining.filter(s=>!current.includes(s)),...verified.filter(s=>!current.includes(s)),...historic.stories];
  const cover=[...ordered.filter(s=>s.count>0),...ordered.filter(s=>s.count===0),...archived].slice(0,5).map(s=>s.id);
- return {stories:[...ordered,...archived],cover,cut:ordered.length?last?.finished_at??verified[0].cut:historic.cut,commit:archive.commit,total:archive.total,channels,direct:ordered.some(s=>s.automatic),lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
+ return {stories:[...ordered,...archived],cover,cut:ordered.length?last?.finished_at??verified[0].cut:historic.cut,commit:archive.commit,total:archive.total,channels,direct:ordered.some(s=>s.automatic),lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null,rankingComplete:listed.rankingComplete};
 }

@@ -1,4 +1,5 @@
 import evidence from '../shared/verified-news.json';
+import { eventStartFor } from '../shared/event-starts';
 import { matchesVerifiedTopic,samePreventiveAlert } from '../shared/verified-topic';
 import { CATEGORY_LABELS } from '../shared/sources';
 import { photos } from '../shared/photos';
@@ -33,7 +34,7 @@ export function verifiedStories(now:Date,live:Story[]):Story[]{
     const dimensions=[Math.max(scores.severity,floor[0]),Math.max(scores.urgency,Math.min(100,floor[1]+recencyPoints(updated,now))),Math.max(scores.social,floor[2]),Math.max(scores.environmental,floor[3]),Math.max(scores.economic,floor[4])];
     const score=Math.round(dimensions.reduce((total,n,i)=>total+n*[.3,.2,.2,.15,.15][i],0));
     const sampleCut=matching.map(s=>s.cut).concat(cut).sort().at(-1)!;
-    return {id:t.id,title:t.title,short:t.short,category:CATEGORY_LABELS[t.category as Category],region:t.region,summary,image:t.image,articles,media,evidence:articles.filter(a=>!a.official).slice(-3).map(a=>a.ref),refs:articles.map(a=>a.ref),score,scores:dimensions,reason:'Valoración editorial inicial de los hechos enlazados y cálculo de urgencia por fecha. Los medios y las notas no forman parte del puntaje de importancia.',updated,cut:sampleCut,origin:'Muestra verificada',...photos[t.image],count:media.length,automatic:false,coverage:Object.fromEntries(media.map(name=>[name,'covered' as const]))};
+    return {id:t.id,eventStart:eventStartFor(t.id),title:t.title,short:t.short,category:CATEGORY_LABELS[t.category as Category],region:t.region,summary,image:t.image,articles,media,evidence:articles.filter(a=>!a.official).slice(-3).map(a=>a.ref),refs:articles.map(a=>a.ref),score,scores:dimensions,reason:'Valoración editorial inicial de los hechos enlazados y cálculo de urgencia por fecha. Los medios y las notas no forman parte del puntaje de importancia.',updated,cut:sampleCut,origin:'Muestra verificada',...photos[t.image],count:media.length,automatic:false,coverage:Object.fromEntries(media.map(name=>[name,'covered' as const]))};
   });
 }
 export function remainingLiveStories(live:Story[]):Story[]{
@@ -47,6 +48,6 @@ export function remainingLiveStories(live:Story[]):Story[]{
    const count=new Set(articles.filter(a=>!a.official).map(a=>a.source)).size;
    const refs=articles.map(a=>a.ref),ev=s.evidence.filter(ref=>refs.includes(ref));
    const coverage:Story['coverage']=s.coverage?Object.fromEntries(Object.entries(s.coverage).map(([name,state])=>[name,state==='covered'&&!articles.some(a=>a.source===name&&!a.official)?('pending' as const):state])):undefined;
-   return [{...s,articles,refs,evidence:ev.length?ev:[articles[0].ref],count,coverage,updated:articles.at(-1)!.date}];
+   return [{...s,eventStart:s.eventStart&&articles.some(a=>a.link===s.eventStart?.sourceUrl)?s.eventStart:undefined,articles,refs,evidence:ev.length?ev:[articles[0].ref],count,coverage,updated:articles.at(-1)!.date}];
  });
 }

@@ -55,7 +55,7 @@ function App({ data: initial }: { data: Edition }) {
   const cover = data.cover.map((id) => data.stories.find((s) => s.id === id)!)
   const [id, select] = useState(currentId() || cover[0].id)
   const story = data.stories.find((s) => s.id === id) || cover[0]
-  const dateInsight=coverageInsight(story.id,story.articles,story.origin==='Kimün')
+  const dateInsight=coverageInsight(story.id,story.articles,story.origin==='Kimün',story.eventStart)
   const idx = cover.indexOf(story)
   const isArchive = Boolean(window.radarArchive) || story.origin === 'Kimün' || Date.parse(story.updated)<Date.now()-7*86400000
   const checked = data.channels.map((c) => c.checked).filter((at): at is string => !!at && Number.isFinite(Date.parse(at))).sort()
@@ -76,6 +76,11 @@ function App({ data: initial }: { data: Edition }) {
   const startX = useRef(0),
     dialog = useRef<HTMLDialogElement>(null),
     dash = useRef<HTMLElement>(null)
+  useEffect(()=>{
+    if(new URLSearchParams(location.search).get('vista')==='cobertura'){
+      requestAnimationFrame(()=>{const target=dash.current;if(target){window.scrollTo({top:target.offsetTop-65,behavior:'instant'});setInHero(false);}});
+    }
+  },[]);
   const link = window.radarArchive
     ? story.articles.find((a) => story.evidence.includes(a.ref))!.link
     : location.origin + location.pathname + '?caso=' + story.id
@@ -164,15 +169,10 @@ function App({ data: initial }: { data: Edition }) {
   )
   const nav = (
     <>
-      {sections.map((n, i) => (
-        <button
-          className={(inHero ? 0 : section) === i ? 'current' : ''}
-          key={n}
-          onClick={() => navigate(i)}
-        >
-          {n}
-        </button>
-      ))}
+      <button className={inHero?'current':''} onClick={()=>navigate(0)}>Portada</button>
+      <a href="/ranking">Ranking</a>
+      <a href="/observatorio">Observatorio</a>
+      <a href="/fuentes">Fuentes</a>
       <button onClick={() => open('Metodología')}>Metodología</button>
     </>
   )
@@ -341,7 +341,7 @@ function App({ data: initial }: { data: Edition }) {
             </div>
           </div>
         </section>
-        <section className="dashboard wrap" ref={dash}>
+        <section className="dashboard wrap" id="cobertura" ref={dash}>
           <Dashboard
             key={story.id + section}
             {...{ story, data, section, changeTab, choose }}
@@ -354,7 +354,7 @@ function App({ data: initial }: { data: Edition }) {
       <footer className="wrap">
         <button onClick={() => navigate(0)}>RadarChile ↑</button>
         <a href="/ranking" className="link">Ranking completo ↗</a>
-        <a href="/observatorio" className="link">Matriz avanzada ↗</a>
+        <a href="/observatorio" className="link">Observatorio de las 5 noticias ↗</a>
         <button onClick={() => open('Metodología')}>
           Metodología y datos <ArrowUpRight size={16} />
         </button>

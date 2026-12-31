@@ -1,6 +1,7 @@
-// The original RadarChile is the home. OpenCode's deeper views stay available on explicit routes.
-if(location.pathname==='/' || location.pathname==='/index.html'){
-  void import('./fusion/main');
-}else{
-  void import('./client/main');
-}
+// Public views share the current RadarChile edition, while technical legacy views remain explicit.
+const path=location.pathname.replace(/\/$/,'')||'/';
+if(path==='/'||path==='/index.html'){void import('./fusion/main');}
+else if(path==='/ranking'){void import('./fusion/ranking');}
+else if(path==='/observatorio'){void import('./fusion/observatory');}
+else if(path==='/fuentes'){void import('./fusion/sources-page');}
+else{void import('./client/main');}

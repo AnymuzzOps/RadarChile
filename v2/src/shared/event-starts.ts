@@ -14,3 +14,42 @@ const starts:Record<string,EventStart> = {
   'actual-cobre':{day:'2026-12-30',label:'Anuncio de la medida; el arancel entra en vigor el 1 de enero',sourceName:'BioBioChile',sourceUrl:'https://www.biobiochile.cl/noticias/internacional/eeuu/2026/12/31/trump-fija-arancel-del-15-al-cobre-refinado-importado-desde-enero-de-2027-y-enciende-alertas-en-chile.shtml'},
 };
 export function eventStartFor(id:string):EventStart|undefined{return starts[id];}
+
+type DatedEvidence={title:string;summary?:string;publishedAt:string;sourceName:string;url:string;official?:boolean};
+const months:Record<string,number>={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+const datePattern='(\\d{1,2})\\s+de\\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\\s+de\\s+(\\d{4}))?';
+const eventNoun='incendio|siniestro|derrame|accidente|sismo|terremoto|temblor|inundacion|aluvion|explosion|choque|colision|emergencia';
+const verbs='comenzo|se inicio|se produjo|ocurrio|se registro|iniciado|ocurrido|tuvo lugar|inicio';
+const explicit=new RegExp('\\b('+eventNoun+')\\b[^.;!?]{0,55}?\\b(?:'+verbs+')\\s+(?:durante\\s+|el\\s+|este\\s+|pasado\\s+|la\\s+madrugada\\s+del\\s+)*(?:(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)\\s+)?'+datePattern,'gi');
+const foldText=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/** Extract an actual onset only from an explicit occurrence clause tied to the
+ * event kind in the headline. A conflicting date is unknown, not averaged.
+ * No date is inferred from publication alone. */
+export function inferEventStart(title:string,articles:DatedEvidence[]):EventStart|undefined{
+ const subject=foldText(title);
+ const titleKind=subject.match(new RegExp('\\b('+eventNoun+')\\b','i'))?.[1];
+ if(!titleKind)return undefined;
+ const matches:{day:string;source:DatedEvidence}[]=[];
+ for(const article of articles.slice(0,12)){
+  if(!article.url.startsWith('https://')||!Number.isFinite(Date.parse(article.publishedAt)))continue;
+  const articleTitle=foldText(article.title);
+  if(!new RegExp('\\b'+titleKind+'\\b').test(articleTitle))continue;
+  const text=foldText(article.title+'. '+(article.summary??'')).slice(0,1600);
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(article.publishedAt));
+  const value=(kind:string)=>parts.find(p=>p.type===kind)?.value??'';
+  const pubDay=value('year')+'-'+value('month')+'-'+value('day');
+  for(const hit of text.matchAll(explicit)){
+   if(hit[1]!==titleKind)continue;
+   const dd=Number(hit[2]),mm=months[hit[3]];
+   let yy=hit[4]?Number(hit[4]):Number(value('year'));
+   const iso=()=>String(yy).padStart(4,'0')+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+   if(!hit[4]&&iso()>pubDay&&mm===12&&Number(value('month'))===1)yy--;
+   const date=iso();const ts=Date.parse(date+'T00:00:00Z'), pub=Date.parse(pubDay+'T00:00:00Z');
+   if(!Number.isFinite(ts)||new Date(ts).toISOString().slice(0,10)!==date||ts>pub||pub-ts>90*86400000)continue;
+   matches.push({day:date,source:article});
+  }
+ }
+ if(!matches.length||new Set(matches.map(m=>m.day)).size!==1)return undefined;
+ const best=matches.find(m=>m.source.official)??matches[0];
+ return {day:best.day,label:'Fecha de inicio indicada explícitamente por la fuente',sourceName:best.source.sourceName,sourceUrl:best.source.url};
+}

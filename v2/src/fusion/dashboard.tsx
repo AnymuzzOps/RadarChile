@@ -319,7 +319,7 @@ export function Dashboard(props: Props) {
       {section !== 3 ? (
         <>
           <h3>{s.title}</h3>
-          <CoverageInsight id={s.id} articles={s.articles} archive={s.origin==='Kimün'} />
+          <CoverageInsight id={s.id} eventStart={s.eventStart} articles={s.articles} archive={s.origin==='Kimün'} />
           <p>
             {s.origin === 'Kimün'
               ? 'Muestra histórica de Kimün. No se conocen las horas de detección ni de consulta originales.'
@@ -362,7 +362,7 @@ export function Dashboard(props: Props) {
           </p>
           {section === 1 ? (
             <>
-              <CoverageByDate id={s.id} articles={s.articles} archive={s.origin==='Kimün'} priority={s.score} />
+              <CoverageByDate id={s.id} eventStart={s.eventStart} articles={s.articles} archive={s.origin==='Kimün'} priority={s.score} />
               <details className="coverageTableDetails"><summary>Ver detalle por medio y enlaces</summary><Observatory s={s} data={data} /></details>
               {data.channels.length>0 && <details className="health-accordion"><summary>Estado de las {data.channels.length} fuentes monitoreadas</summary><HealthPanel channels={data.channels} monitorEnabled={data.monitorEnabled} monitorRoundMinutes={data.monitorRoundMinutes} lastIngestAt={data.lastIngestAt} /></details>}
             </>
