@@ -5,7 +5,8 @@ import type { Edition,Story } from '../shared/edition';
 import { filterRanking,isRecentStory,editionTime,type RankFilters,type RankSort } from '../shared/ranking-model';
 import { CATEGORY_LABELS } from '../shared/sources';
 import { coverageInsight,formatDay } from '../shared/coverage-insight';
-import { asset } from './assets';
+import { StoryImage } from './story-image';
+import { displayStoryPhoto } from '../shared/story-photos';
 import { full,plural } from './utils';
 import { EditionPage } from './edition-page';
 const SORTS:{value:RankSort,label:string}[]=[{value:'relevance',label:'Importancia y actualidad'},{value:'recent',label:'Más recientes'},{value:'articles',label:'Más medios detectados'},{value:'coverage',label:'Menor cobertura evaluada'},{value:'urgency',label:'Urgencia'},{value:'severity',label:'Gravedad'}];
@@ -21,8 +22,8 @@ function RankingRow({story:s,rank,current}:{story:Story;rank:number;current:bool
  const score=Math.max(0,Math.min(100,Math.round(s.score)));
  return <article className="editionRankRow" data-story-id={s.id}>
   <span className="editionRankNum" aria-label={'Puesto '+rank}>{String(rank).padStart(2,'0')}</span>
-  <img className="editionRankImage" src={asset('/'+s.image+'.webp')} alt="" loading="lazy"/>
-  <div className="editionRankStory"><div className="editionRankChips"><span>{s.category}</span><small><MapPin size={12}/>{s.region}</small>{!current&&<small className="editionArchive">Archivo</small>}</div>
+  <StoryImage story={s} className="editionRankImage"/>
+  <div className="editionRankStory"><div className="editionRankChips"><span>{s.category}</span><small><MapPin size={12}/>{s.region}</small>{!current&&<small className="editionArchive">Archivo</small>}{displayStoryPhoto(s)&&<small>Foto · {displayStoryPhoto(s)?.source}</small>}</div>
   <h2>{s.title}</h2><div className="editionRankDate">{figures.start?'Inicio documentado · '+formatDay(figures.start.day):figures.first?'Primera nota registrada · '+formatDay(figures.first.day):'Inicio no confirmado'}<span>Actualización · {full(s.updated)}</span></div></div>
   <div className="editionRankScore"><small>Importancia</small><strong>{score}<em>/100</em></strong><span className="editionRankTrack"><i style={{width:score+'%'}}/></span></div>
   <div className="editionRankMedia"><small>Cobertura detectada</small><strong>{plural(s.count,'medio')}</strong><span>{notes+' '+(notes===1?'publicación':'publicaciones')}</span></div>

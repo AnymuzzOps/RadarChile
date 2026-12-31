@@ -6,7 +6,8 @@ import { coverageInsight,formatDay } from '../shared/coverage-insight';
 import { CoverageInsight } from '../client/components/CoverageInsight';
 import { CoverageByDate } from '../client/components/CoverageByDate';
 import { EditionPage } from './edition-page';
-import { asset } from './assets';
+import { StoryImage } from './story-image';
+import { displayStoryPhoto } from '../shared/story-photos';
 import { day,plural } from './utils';
 
 function Observatory({edition}:{edition:Edition}){
@@ -20,8 +21,8 @@ function Observatory({edition}:{edition:Edition}){
    {stories.map((s,i)=>{
     const insight=coverageInsight(s.id,s.articles,s.origin==='Kimün',s.eventStart);
     return <button type="button" key={s.id} className={'editionObservatoryCard '+(story.id===s.id?'isSelected':'')} aria-pressed={story.id===s.id} onClick={()=>{setSelection(s.id);history.replaceState(null,'','?caso='+encodeURIComponent(s.id));}}>
-     <span className="editionObsImage"><img src={asset('/'+s.image+'.webp')} alt=""/><strong>{String(i+1).padStart(2,'0')}</strong><span>{s.score}/100</span></span>
-     <span className="editionObsText"><small>{s.category}</small><b>{s.title}</b><span>{insight.start?'Inicio '+day(insight.start.day+'T15:00:00Z'):insight.first?'Primer registro '+day(insight.first.day+'T15:00:00Z'):'Inicio sin confirmar'} · {plural(s.count,'medio')}</span></span>
+     <span className="editionObsImage"><StoryImage story={s} className="editionObsPhoto"/><strong>{String(i+1).padStart(2,'0')}</strong><span>{s.score}/100</span></span>
+     <span className="editionObsText"><small>{s.category}{displayStoryPhoto(s)?' · Foto: '+displayStoryPhoto(s)?.source:''}</small><b>{s.title}</b><span>{insight.start?'Inicio '+day(insight.start.day+'T15:00:00Z'):insight.first?'Primer registro '+day(insight.first.day+'T15:00:00Z'):'Inicio sin confirmar'} · {plural(s.count,'medio')}</span></span>
     </button>;
    })}
   </div>
