@@ -3,7 +3,7 @@ import {SOURCES} from './sources.ts';
 import {localDay} from './coverage-chart.ts';
 
 export type AuditState='early'|'later'|'review'|'pending'|'unknown';
-export interface MediaAuditRow {name:string;state:AuditState;firstDay?:string;delayDays?:number;notes:number;channel?:SourceState;homepage?:string;reason:string;firstArticle?:Article;afterBenchmark?:boolean;minimumLagHours?:number}
+export interface MediaAuditRow {name:string;state:AuditState;firstDay?:string;delayDays?:number;notes:number;channel?:SourceState;homepage?:string;reason:string;firstArticle?:Article;benchmarkArticle?:Article;afterBenchmark?:boolean;minimumLagHours?:number}
 const DAY=86400000;
 const HOUR=3600000;
 // Fecha sin hora: usar una cota conservadora (máximo UTC−5 para la muestra chilena), nunca inventar una hora exacta.
@@ -62,8 +62,10 @@ export function mediaAudit(story:Story,edition:Pick<Edition,'channels'|'lastInge
   const base={name,notes:matching.length,channel,homepage:def?.homepage};
   if(firstArticle&&firstDay){
    const found=localDay(firstArticle.date),delayDays=calendarDiff(firstDay,found);
-   const minimumLagHours=initialReference?Math.max(0,Math.floor((earliestPossible(firstArticle)-latestPossible(initialReference))/HOUR)):0;
-   return {...base,state:delayDays===0?'early':'later',firstDay:found,delayDays,firstArticle,minimumLagHours,afterBenchmark:eligible&&minimumLagHours>=thresholdHours,reason:delayDays===0?'Primera fecha localizada en la muestra':'Primera fecha localizada posterior a la de otros medios'};
+   const benchmarkArticle=recent.find(a=>a.source===name);
+   // Compare the current observation window, never a new episode against a years-old proposal.
+   const minimumLagHours=recentReference&&benchmarkArticle?Math.max(0,Math.floor((earliestPossible(benchmarkArticle)-latestPossible(recentReference))/HOUR)):0;
+   return {...base,state:delayDays===0?'early':'later',firstDay:found,delayDays,firstArticle,benchmarkArticle,minimumLagHours,afterBenchmark:reviewReady&&!!benchmarkArticle&&minimumLagHours>=thresholdHours,reason:delayDays===0?'Primera fecha localizada en la muestra':'Primera fecha localizada posterior a la de otros medios'};
   }
   if(story.origin==='Kimün')return {...base,state:'unknown',reason:'Archivo histórico, sin consulta original verificable'};
   if(!channel||!channel.checked)return {...base,state:'unknown',reason:'Canal sin consulta verificable'};
@@ -105,7 +107,7 @@ export function coverageAlerts(edition:Edition,scope:'cover'|'direct'='cover',no
  const byMedium=new Map<string,{name:string;homepage?:string;cases:{story:Story;state:'review'|'late';checked:string|null;benchmarkAt:string|null;firstArticle?:Article;minimumLagHours?:number}[]}>();
  for(const card of cards)for(const row of card.rows.filter(r=>r.state==='review'||(r.afterBenchmark&&!!r.channel))){
   const entry=byMedium.get(row.name)??{name:row.name,homepage:row.homepage,cases:[]};
-  entry.cases.push({story:card.story,state:row.state==='review'?'review':'late',checked:row.channel?.checked??null,benchmarkAt:card.benchmarkAt,firstArticle:row.firstArticle,minimumLagHours:row.minimumLagHours});
+  entry.cases.push({story:card.story,state:row.state==='review'?'review':'late',checked:row.channel?.checked??null,benchmarkAt:card.benchmarkAt,firstArticle:row.benchmarkArticle,minimumLagHours:row.minimumLagHours});
   byMedium.set(row.name,entry);
  }
  const media=[...byMedium.values()].map(m=>({...m,missing:m.cases.filter(c=>c.state==='review').length,late:m.cases.filter(c=>c.state==='late').length})).sort((a,b)=>b.missing-a.missing||b.late-a.late||a.name.localeCompare(b.name,'es'));
