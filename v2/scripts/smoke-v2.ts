@@ -25,5 +25,7 @@ await db.run(`INSERT INTO event_sources(event_id,source_id,first_article_at,last
 const e=await getEventDetail(db,'test',now);assert.ok(e);assert.equal(e.mediaCount,1);assert.equal(e.auditedMedia,12);assert.equal(e.unknownMedia,7);assert.equal(e.coverageSummary.silent,11);assert.equal(e.coverage.find(x=>x.sourceId===media[12].id)?.status,'unavailable');
 const o=await getObservatory(db,now);assert.equal(o.summary.coveredPairs,1);assert.equal(o.summary.silentPairs,11);assert.equal(o.summary.unknownPairs,7);
 const h=await getOverview(db,now);assert.equal(h.ranking[0]?.auditedMedia,12);
-const edition=await getEdition(db,now);assert.equal(edition.direct,true);assert.equal(edition.cover[0],'test');assert.equal(edition.stories[0].coverage?.[media[12].name],'unavailable');assert.equal(edition.stories[0].count,1);assert.ok(edition.stories[0].credit);
+const edition=await getEdition(db,now);assert.equal(edition.direct,true);assert.equal(edition.cover[0],'test');assert.equal(edition.stories[0].coverage?.[media[12].name],'unavailable');assert.equal(edition.stories[0].count,1);assert.equal(edition.stories[0].photo,undefined);assert.equal(edition.stories[0].image,'');
+await db.run('INSERT INTO meta(key,value) VALUES (?,?)',['article-photo:a1','https://img.example.test/evento.jpg']);
+const photographed=await getEdition(db,now);assert.deepEqual(photographed.stories[0].photo,{url:'https://img.example.test/evento.jpg',articleUrl:'https://example.test/a',articleRef:'a1',source:media[0].name,title:'Caso de prueba sintético'});
 console.log('Migración SQL y API: medios detectados, no detectados y desconocidos separados correctamente.');

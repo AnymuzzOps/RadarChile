@@ -38,3 +38,7 @@ test('Article title matching identifies publication metadata, not the homepage o
  assert.equal(photoTitleOverlap(a.title,'Inicio | Noticias de Chile'),0);
  assert.equal(photoTitleOverlap(a.title,b.title),0);
 });
+
+test('A photo from a weakly related clustered title is not borrowed for the event',()=>{
+ assert.equal(chooseStoryPhoto(story([b])),undefined);
+});

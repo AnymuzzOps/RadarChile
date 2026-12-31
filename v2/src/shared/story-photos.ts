@@ -37,6 +37,7 @@ function titleTerms(title: string): Set<string> {
 }
 
 export function photoTitleOverlap(a: string,b: string): number {
+  if(a.trim()&&a.trim().toLowerCase()===b.trim().toLowerCase())return 1;
   const x=titleTerms(a),y=titleTerms(b);
   if(!x.size||!y.size)return 0;
   const overlap=[...x].filter(w=>y.has(w)).length;
@@ -45,7 +46,7 @@ export function photoTitleOverlap(a: string,b: string): number {
 
 export function chooseStoryPhoto(story: Pick<Story,'title'|'articles'|'evidence'>, blocked: ReadonlySet<string> = new Set()): StoryPhoto | undefined {
   const ranked = story.articles.map(a => ({a, url: articlePhotoUrl(a.photoUrl), relevance: photoTitleOverlap(story.title,a.title)}))
-    .filter((v):v is {a:Article;url:string;relevance:number}=>Boolean(v.url)&&!blocked.has(photoKey(v.url!)))
+    .filter((v):v is {a:Article;url:string;relevance:number}=>Boolean(v.url)&&v.relevance>=.2&&!blocked.has(photoKey(v.url!)))
     .sort((x,y)=>y.relevance-x.relevance || Number(story.evidence.includes(y.a.ref))-Number(story.evidence.includes(x.a.ref)) ||
       Number(Boolean(x.a.official))-Number(Boolean(y.a.official)) || Date.parse(y.a.date)-Date.parse(x.a.date));
   const best=ranked[0];
@@ -69,6 +70,6 @@ export function sharedStoryImages(stories: ReadonlyArray<Pick<Story,'id'|'articl
 export function displayStoryPhoto(story: Story): StoryPhoto | undefined {
   const p=story.photo;
   if(!p||!articlePhotoUrl(p.url)||!/^https:\/\//i.test(p.articleUrl))return undefined;
-  const a=story.articles.find(a=>a.ref===p.articleRef&&a.link===p.articleUrl&&a.source===p.source&&articlePhotoUrl(a.photoUrl)===articlePhotoUrl(p.url));
+  const a=story.articles.find(a=>a.ref===p.articleRef&&a.link===p.articleUrl&&a.source===p.source&&a.title===p.title&&articlePhotoUrl(a.photoUrl)===articlePhotoUrl(p.url));
   return a?p:undefined;
 }
