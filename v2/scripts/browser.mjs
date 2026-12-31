@@ -2,14 +2,28 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox']});
 try {
- for(const width of [390,768,1440]){
-  const p=await browser.newPage({viewport:{width,height:900}});
+ for(const width of [390,768,1440,1920]){
+  const p=await browser.newPage({viewport:{width,height:width===1920?924:900}});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   await p.goto('http://localhost:8791/');
   await p.getByRole('heading',{name:/Las 5 noticias clave de Chile/}).waitFor();
   await p.getByText(/Edición histórica|Muestra verificada|Edición directa/).first().waitFor();
   assert.equal(await p.locator(".thumbnail").count(),5);
+  await p.locator('.heroCoverage').waitFor();
+  // All five selectable news cards and the data preview must fit the first screen
+  // at the user's 1920 x 924 viewport and on common responsive sizes.
+  if(width===390||width>=1440){
+    const cards=p.locator('.hero .thumbnail');
+    for(let i=0;i<5;i++){
+      await cards.nth(i).click();
+      await p.evaluate(()=>window.scrollTo(0,0));
+      assert.equal(await p.locator('.heroCoverage').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}),true,'Hero chart not visible '+width+' story '+i);
+      assert.equal(await cards.evaluateAll(es=>es.every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1})),true,'Hero cards clipped '+width+' story '+i);
+    }
+    await cards.first().click();await p.evaluate(()=>window.scrollTo(0,0));
+    await p.screenshot({path:`/tmp/fusion-hero-${width}.png`});
+  }
   const scene=p.locator('.scene').first();await scene.waitFor();
   assert.ok(await scene.evaluate(el=>el.classList.contains('storyPhotoBlank')||(el instanceof HTMLImageElement&&el.src.startsWith('https://')&&!/unsplash|\/andes\.webp|\/bosque\.webp/.test(el.src))));
   assert.ok(await p.locator('a[href="/observatorio"]').count()>0);
