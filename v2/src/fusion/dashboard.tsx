@@ -1,10 +1,10 @@
 import { CoverageInsight } from '../client/components/CoverageInsight'
 import { CoverageByDate } from '../client/components/CoverageByDate'
-import { HealthPanel } from './health'
-import { mark } from './availability'
+import { CoverageGaps } from './coverage-gaps'
+import { mediaAudit } from '../shared/media-audit'
 import { download } from './assets'
 import { useState } from 'react'
-import { ArrowUpRight, ArrowRight, ChevronDown, ExternalLink, Download, Info } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, ExternalLink, Download, Info } from 'lucide-react'
 import type { Article, Edition, Story } from '../shared/edition'
 import { day, delta, full, hour, plural, sections, stamp } from './utils'
 export function ArticleLink({ a }: { a: Article }) {
@@ -21,117 +21,6 @@ export function ArticleLink({ a }: { a: Article }) {
       </div>
       <ExternalLink size={16} />
     </a>
-  )
-}
-function Observatory({ s, data }: { s: Story; data: Edition }) {
-  const direct = s.origin !== 'Kimün'
-  const labels = [
-    'Todos',
-    'Con cobertura',
-    'Sin detección',
-    ...(direct ? ['Inaccesible', 'Pendiente', 'Consulta vencida'] : []),
-  ]
-
-  const [filter, set] = useState(0),
-    [sort, order] = useState('Hora')
-  const rows = s.media.map((name) => ({
-    name,
-    status: mark(s, name, data.channels),
-    channel: direct ? data.channels.find((c) => c.name === name) : undefined,
-    items: s.articles.filter((a) => a.source === name && !a.official),
-  }))
-  const max = Math.max(1, ...rows.map((r) => r.items.length))
-  rows.sort((a, b) =>
-    sort === 'Medio'
-      ? a.name.localeCompare(b.name)
-      : sort === 'Artículos'
-        ? b.items.length - a.items.length
-        : (Date.parse(a.items[0]?.date) || Infinity) - (Date.parse(b.items[0]?.date) || Infinity),
-  )
-  return (
-    <>
-      <div className="filter">
-        <div className="chips">
-          {labels.map((n, i) => (
-            <button key={i} className={filter === i ? 'chosen' : ''} onClick={() => set(i)}>
-              {n} {i ? rows.filter((r) => r.status === n).length : rows.length}
-            </button>
-          ))}
-        </div>
-        <label>
-          Ordenar por{' '}
-          <select value={sort} onChange={(e) => order(e.target.value)}>
-            {['Hora', 'Artículos', 'Medio'].map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="table">
-        <div className="row heading">
-          <span>Medio</span>
-          <span>{direct ? 'Publicación' : 'Marca del archivo'}</span>
-          <span>Diferencia</span>
-          <span>Artículos</span>
-        </div>
-        {rows
-          .filter((r) => !filter || r.status === labels[filter])
-          .map(({ name, items, status, channel }) =>
-            items.length ? (
-              <details key={name}>
-                <summary className="row">
-                  <b>
-                    <i />
-                    <span>
-                      {name}
-                      {channel && (
-                        <small>Consulta · {channel.checked ? stamp(channel.checked) : 'Pendiente'}</small>
-                      )}
-                    </span>
-                  </b>
-                  <span>
-                    {day(items[0].date)}{items[0].dateOnly ? '' : ' · '+hour(items[0].date)}
-                  </span>
-                  <span>{items[0].dateOnly || s.articles[0].dateOnly ? '—' : delta(s, items[0])}</span>
-                  <span className="bar">
-                    <i style={{ width: (items.length / max) * 75 + '%' }} />
-                    {items.length}
-                  </span>
-                  <ChevronDown size={17} />
-                </summary>
-                {items.map((a) => (
-                  <ArticleLink key={a.ref} a={a} />
-                ))}
-              </details>
-            ) : (
-              <div className="row absent" key={name}>
-                <b>
-                  <i />
-                  <span>
-                    {name}
-                    {channel && (
-                      <small>Consulta · {channel.checked ? stamp(channel.checked) : 'Pendiente'}</small>
-                    )}
-                  </span>
-                </b>
-                <span>{status}</span>
-                <span>—</span>
-                <span>{status === 'Sin detección' ? '0' : '—'}</span>
-              </div>
-            ),
-          )}
-      </div>
-      {s.articles.some((a) => a.official) && (
-        <>
-          <h3>Organismos oficiales</h3>
-          {s.articles
-            .filter((a) => a.official)
-            .map((a) => (
-              <ArticleLink key={a.ref} a={a} />
-            ))}
-        </>
-      )}
-    </>
   )
 }
 function Timeline({ s }: { s: Story }) {
@@ -269,9 +158,9 @@ function History({ data, choose }: Pick<Props, 'data' | 'choose'>) {
     </>
   )
 }
-function directUnknown(s:Story,data:Edition){return s.origin==='Kimün'?0:s.media.filter(n=>!['Con cobertura','Sin detección'].includes(mark(s,n,data.channels))).length}
 export function Dashboard(props: Props) {
   const { data, story: s, section, changeTab, choose, method, priority, sources } = props
+  const audit=mediaAudit(s,data)
   return (
     <>
       <div className="eyebrow">
@@ -335,9 +224,9 @@ export function Dashboard(props: Props) {
               </strong>
             </div>
             <div>
-              <small>Sin detección</small>
-              <strong>{s.origin==='Muestra verificada'?'—':s.media.filter((n) => mark(s, n, data.channels) === 'Sin detección').length}</strong>
-              {directUnknown(s,data)>0 && <small>{directUnknown(s,data)} sin comprobar</small>}
+              <small>Medios por revisar</small>
+              <strong>{audit.reviewReady?audit.counts.review:'—'}</strong>
+              <small>{audit.counts.unknown+audit.counts.pending} sin evaluación suficiente</small>
             </div>
             <button onClick={sources}>
               <small>
@@ -363,8 +252,8 @@ export function Dashboard(props: Props) {
           {section === 1 ? (
             <>
               <CoverageByDate id={s.id} eventStart={s.eventStart} articles={s.articles} archive={s.origin==='Kimün'} priority={s.score} />
-              <details className="coverageTableDetails"><summary>Ver detalle por medio y enlaces</summary><Observatory s={s} data={data} /></details>
-              {data.channels.length>0 && <details className="health-accordion"><summary>Estado de las {data.channels.length} fuentes monitoreadas</summary><HealthPanel channels={data.channels} monitorEnabled={data.monitorEnabled} monitorRoundMinutes={data.monitorRoundMinutes} lastIngestAt={data.lastIngestAt} /></details>}
+              <CoverageGaps story={s} edition={data}/>
+              <a className="coverageSourcesLink" href="/fuentes"><span><strong>Fuentes y medios</strong><small>Comparación de cobertura y disponibilidad de las fuentes monitoreadas.</small></span><ArrowUpRight size={20}/></a>
             </>
           ) : (
             <Timeline s={s} />

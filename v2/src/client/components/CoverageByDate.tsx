@@ -1,6 +1,6 @@
 import { useId,useState } from 'react';
 import type { Article } from '../../shared/edition';
-import { coverageByDay,coveragePeriods } from '../../shared/coverage-chart';
+import { coverageByDay,coveragePeriods,localDay } from '../../shared/coverage-chart';
 import { eventStartFor,type EventStart } from '../../shared/event-starts';
 import { formatDay } from '../../shared/coverage-insight';
 import './coverage-chart.css';
@@ -10,7 +10,7 @@ const pretty=(d:string)=>new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'s
 const distance=(from:string,to:string)=>Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000);
 const labelNotes=(n:number)=>n===1?'1 publicación':n+' publicaciones';
 
-export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{id?:string;articles:Pick<Article,'source'|'date'|'link'|'official'>[];archive?:boolean;priority?:number;eventStart?:EventStart}) {
+export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{id?:string;articles:(Pick<Article,'source'|'date'|'link'|'official'>&Partial<Pick<Article,'title'|'ref'>>)[];archive?:boolean;priority?:number;eventStart?:EventStart}) {
  const documented=eventStart??(id?eventStartFor(id):undefined);
  const {days,peak,totals}=coverageByDay(articles,documented?.day);
  const first=days.find(d=>d.total>0);
@@ -19,6 +19,7 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
  const [percent,setPercent]=useState(false);
  const [mode,setMode]=useState<'curve'|'bars'>('curve');
  const [allActiveDays,setAllActiveDays]=useState(false);
+ const [hover,setHover]=useState<{day:string;end:string;total:number;sources:{name:string;count:number}[];position:number;surface:'plot'|'strip'}|null>(null);
  const activeClip='coverage-active-'+useId().replace(/[^a-zA-Z0-9_-]/g,'');
  const active=days.find(d=>d.day===selected)??peak??beginning;
  if(!days.length||!active)return <section className="coverageChart"><h3>¿Qué medios dieron más cobertura?</h3><p>Aún no hay publicaciones fechadas de medios para graficar.</p></section>;
@@ -48,6 +49,13 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
  const smooth=points.map((p,i)=>{if(!i)return 'M '+p.x+' '+p.y;const last=points[i-1],mid=(last.x+p.x)/2;return 'C '+mid+' '+last.y+' '+mid+' '+p.y+' '+p.x+' '+p.y}).join(' ');
  const areaPath='M 30 205 L 30 '+points[0].y+' L '+points[0].x+' '+points[0].y+smooth.replace(/^M [\d.]+ [\d.]+/,'')+' L 970 '+points.at(-1)!.y+' L 970 205 Z';
  const score=priority===undefined?null:Math.min(100,Math.max(0,Math.round(priority)));
+ const showPeriod=(p:typeof periods[number],i:number)=>setHover({day:p.day,end:p.end,total:p.total,sources:[...p.sources].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'es')),position:(i+.5)/periods.length*100,surface:'plot'});
+ const showDay=(d:typeof days[number],i:number)=>setHover({day:d.day,end:d.day,total:d.total,sources:d.sources,position:(i+.5)/days.length*100,surface:'strip'});
+ const seenLinks=new Set<string>();
+ const dateArticles=articles.filter(a=>{if(!a.link||!Number.isFinite(Date.parse(a.date))||localDay(a.date)!==active.day)return false;const key=a.source+'|'+a.link.replace(/#.*$/,'');if(seenLinks.has(key))return false;seenLinks.add(key);return true;}).sort((a,b)=>Number(Boolean(a.official))-Number(Boolean(b.official))||a.source.localeCompare(b.source,'es')||Date.parse(a.date)-Date.parse(b.date));
+ const press=dateArticles.filter(a=>!a.official),official=dateArticles.filter(a=>a.official);
+ const articleLinks=(list:typeof dateArticles)=>list.map(a=><a className="coverageArticleLink" key={a.source+'|'+a.link} href={a.link} target="_blank" rel="noopener noreferrer"><div><small><i style={{background:color(a.source)}}/>{a.source}{a.official?' · Oficial':''}</small><strong>{a.title||'Abrir publicación'}</strong></div><span aria-hidden="true">↗</span></a>);
+ const tooltip=hover?<div role="tooltip" className="coverageHoverTooltip" style={{left:'clamp(130px, '+hover.position+'%, calc(100% - 130px))'}}><strong>{hover.day===hover.end?formatDay(hover.day):pretty(hover.day)+' – '+pretty(hover.end)}</strong><small>{labelNotes(hover.total)} · {hover.sources.length} medios</small>{hover.sources.length?<div className="coverageHoverSources">{hover.sources.slice(0,12).map(s=><span key={s.name}><i style={{background:color(s.name)}}/><b>{s.name}</b><em>{s.count}</em></span>)}{hover.sources.length>12&&<span>+ {hover.sources.length-12} medios en el detalle</span>}</div>:<p>Sin publicaciones registradas</p>}<small>{hover.day===hover.end?'Selecciona la fecha para ver las notas.':'Selecciona el período o una fecha concreta.'}</small></div>:null;
  return <section className="coverageChart" aria-label="Evolución de cobertura por medio">
    <div className="coverageChartHead"><div><span className="coverageKicker">EVOLUCIÓN COMPLETA</span><h3>¿Qué medios dieron más cobertura?</h3><p>{rangeLabel} · {days.length} {days.length===1?'día':'días'}{archive?' · marcas del archivo':''}</p></div>
    <div className="coverageModes" role="group" aria-label="Tipo de gráfico"><button type="button" aria-pressed={mode==='curve'} onClick={()=>setMode('curve')}>Curvas</button><button type="button" aria-pressed={mode==='bars'} onClick={()=>setMode('bars')}>Medios</button></div></div>
@@ -71,24 +79,24 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
      </div>}
    </div>
    <div className="coveragePlotIntro"><span>{mode==='curve'?'Cobertura registrada por '+unit+' · escala izquierda':percent?'Composición por '+unit+' (no volumen)':'Publicaciones registradas por '+unit}</span>{mode==='bars'&&<div className="coverageModes" role="group" aria-label="Unidad del gráfico"><button type="button" aria-pressed={!percent} onClick={()=>setPercent(false)}>Notas</button><button type="button" aria-pressed={percent} onClick={()=>setPercent(true)}>%</button></div>}</div>
-   {mode==='curve'?<div className="coverageCurve"><div className="curveLegend"><span><i className="curveCoverage"/> Cobertura ({unit})</span><span><i className="curveActiveLegend"/> {unit==='día'?'Día':'Período'} con publicaciones</span><span><i className="curveEmptyLegend"/> Sin registros</span>{score!==null&&<span><i className="curveImportance"/> Importancia actual ({score}/100) · referencia</span>}</div><div className="curveFrame"><div className="curveAxisLabels"><span>{plotMaximum}</span><span>{Math.round(plotMaximum/2)}</span><span>0</span></div><svg viewBox="30 20 940 190" role="img" aria-label="Curva de cobertura comparada con la importancia actual del acontecimiento" preserveAspectRatio="none">
+   {mode==='curve'?<div className="coverageCurve"><div className="curveLegend"><span><i className="curveCoverage"/> Cobertura ({unit})</span><span><i className="curveActiveLegend"/> {unit==='día'?'Día':'Período'} con publicaciones</span><span><i className="curveEmptyLegend"/> Sin registros</span>{score!==null&&<span><i className="curveImportance"/> Importancia actual ({score}/100) · referencia</span>}</div><div className="coverageHoverFrame" onPointerLeave={()=>setHover(null)}><div className="curveFrame"><div className="curveAxisLabels"><span>{plotMaximum}</span><span>{Math.round(plotMaximum/2)}</span><span>0</span></div><svg viewBox="30 20 940 190" role="img" aria-label="Curva de cobertura comparada con la importancia actual del acontecimiento" preserveAspectRatio="none">
     <defs><clipPath id={activeClip}>{periods.map((p,i)=>p.total>0&&<rect key={p.day} x={30+i*bandWidth} y="24" width={bandWidth} height="182"/>)}</clipPath></defs>
     {periods.map((p,i)=>p.total>0&&<rect key={p.day} data-day={p.day} className="curveActiveBand" x={30+i*bandWidth+Math.min(.6,bandWidth*.08)} y="25" width={Math.max(0,bandWidth-Math.min(1.2,bandWidth*.16))} height="180"><title>{periodLabel(p)} · {labelNotes(p.total)}</title></rect>)}
     {[0,.5,1].map(f=><g key={f}><line x1="30" x2="970" y1={205-180*f} y2={205-180*f} stroke="currentColor" opacity=".13"/></g>)}
     {score!==null&&<g><line className="curveImportanceLine" x1="30" x2="970" y1={205-1.8*score} y2={205-1.8*score}/><circle cx="30" cy={205-1.8*score} r="5" fill="#f3ba62"/></g>}
     <path d={areaPath} clipPath={'url(#'+activeClip+')'} className="curveFill"/><path d={smooth} className="curvePath"/>
-    {periods.map((p,i)=>{const pt=points[i],start=contains(p,beginning?.day),isPeak=contains(p,peak?.day),chosen=contains(p,active.day);return <g key={p.day} data-day={p.day} data-has-news={p.total>0?'true':'false'} role="button" tabIndex={0} aria-label={periodLabel(p)+': '+labelNotes(p.total)} onClick={()=>setSelected(selectedDay(p))} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(selectedDay(p))}}}><title>{periodLabel(p)} · {labelNotes(p.total)}</title>{(start||isPeak||chosen)&&<line x1={pt.x} x2={pt.x} y1="25" y2="205" stroke={start?'#f3ba62':isPeak?'#20b8a5':'#818b9a'} strokeDasharray="4 4" opacity=".8"/>}{p.total>0?<circle className="curveNewsDot" cx={pt.x} cy={pt.y} r={isPeak||chosen?7:4.5} fill="#20b8a5" stroke={start?'#f3ba62':undefined}/>: (start||chosen)&&<circle className="curveZeroDot" cx={pt.x} cy={pt.y} r="5.5" stroke={start?'#e8a44a':'#818b9a'}/>}<rect x={pt.x-470/periods.length} y="24" width={940/periods.length} height="182" fill="transparent"/></g>})}
-    </svg>{score!==null&&<div className="curveAxisLabels curveAxisImportance"><span>100</span><span>50</span><span>0</span></div>}</div><div className="curveDates">{ticks.map(i=><span key={i}>{pretty(periods[i].day)}</span>)}</div><small>La línea naranja representa el puntaje temático actual, no un historial de puntajes calculados en cada fecha. {unit!=='día'?'Vista agrupada por '+unit+' para mostrar todo el historial; abajo puedes explorar cada día.':''}</small></div>:
-   <div className="coveragePlot" aria-label="Cronología completa sin desplazamiento lateral">
+    {periods.map((p,i)=>{const pt=points[i],start=contains(p,beginning?.day),isPeak=contains(p,peak?.day),chosen=contains(p,active.day);return <g key={p.day} data-day={p.day} data-has-news={p.total>0?'true':'false'} role="button" tabIndex={0} aria-label={periodLabel(p)+': '+labelNotes(p.total)} onPointerEnter={e=>{if(e.pointerType!=='touch')showPeriod(p,i)}} onFocus={()=>showPeriod(p,i)} onBlur={()=>setHover(null)} onClick={()=>{setSelected(selectedDay(p));setHover(null)}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(selectedDay(p))}}}><title>{periodLabel(p)} · {labelNotes(p.total)}</title>{(start||isPeak||chosen)&&<line x1={pt.x} x2={pt.x} y1="25" y2="205" stroke={start?'#f3ba62':isPeak?'#20b8a5':'#818b9a'} strokeDasharray="4 4" opacity=".8"/>}{p.total>0?<circle className="curveNewsDot" cx={pt.x} cy={pt.y} r={isPeak||chosen?7:4.5} fill="#20b8a5" stroke={start?'#f3ba62':undefined}/>: (start||chosen)&&<circle className="curveZeroDot" cx={pt.x} cy={pt.y} r="5.5" stroke={start?'#e8a44a':'#818b9a'}/>}<rect x={pt.x-470/periods.length} y="24" width={940/periods.length} height="182" fill="transparent"/></g>})}
+    </svg>{score!==null&&<div className="curveAxisLabels curveAxisImportance"><span>100</span><span>50</span><span>0</span></div>}</div>{hover?.surface==='plot'&&tooltip}</div><div className="curveDates">{ticks.map(i=><span key={i}>{pretty(periods[i].day)}</span>)}</div><small>La línea naranja representa el puntaje temático actual, no un historial de puntajes calculados en cada fecha. {unit!=='día'?'Vista agrupada por '+unit+' para mostrar todo el historial; abajo puedes explorar cada día.':''}</small></div>:
+   <div className="coverageHoverFrame" onPointerLeave={()=>setHover(null)}><div className="coveragePlot" aria-label="Cronología completa sin desplazamiento lateral">
      <div className="coverageAxis" aria-hidden="true"><span>{percent?'100%':plotMaximum}</span><span>{percent?'50%':Number((plotMaximum/2).toFixed(1))}</span><span>0</span></div>
      <div className="coveragePlotBody">
        <div className="coverageBars" style={{gridTemplateColumns:`repeat(${periods.length},minmax(0,1fr))`,columnGap:periods.length>50?'0':undefined}}>
-       {periods.map(d=>{
+       {periods.map((d,i)=>{
          const isStart=contains(d,beginning?.day),isFirst=contains(d,first?.day),isPeak=peakDays.some(p=>contains(d,p));
          const classes=['coverageDay',contains(d,active.day)?'isActive':'',isStart?'isStart':'',isFirst?'isFirst':'',isPeak?'isPeak':''].join(' ');
          return <button className={classes} type="button" key={d.day} aria-pressed={contains(d,active.day)} data-day={d.day}
            title={periodLabel(d)+' · '+labelNotes(d.total)+(milestoneName(d.day)?' · '+milestoneName(d.day):'')}
-           aria-label={periodLabel(d)+': '+labelNotes(d.total)+(milestoneName(d.day)?'. '+milestoneName(d.day):'')} onClick={()=>setSelected(selectedDay(d))}>
+           aria-label={periodLabel(d)+': '+labelNotes(d.total)+(milestoneName(d.day)?'. '+milestoneName(d.day):'')} onPointerEnter={e=>{if(e.pointerType!=='touch')showPeriod(d,i)}} onFocus={()=>showPeriod(d,i)} onBlur={()=>setHover(null)} onClick={()=>{setSelected(selectedDay(d));setHover(null)}}>
            <span className="coverageStack" style={{height:`${percent?(d.total?100:0):d.total/plotMaximum*100}%`}}>
              {d.sources.filter(s=>top.includes(s.name)).map(s=><span key={s.name} title={s.name+': '+s.count} style={{background:color(s.name),flex:s.count}}/>)}
              {d.sources.some(s=>!top.includes(s.name))&&<span title="Otros medios" style={{background:'#818b9a',flex:d.sources.filter(s=>!top.includes(s.name)).reduce((t,s)=>t+s.count,0)}}/>}
@@ -99,14 +107,14 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
        </div>
        <div className="coverageXAxis" aria-hidden="true">{ticks.map(i=><span key={i} style={{left:((i+.5)/periods.length)*100+'%',transform:i===0?'translateX(0)':i===periods.length-1?'translateX(-100%)':'translateX(-50%)'}}>{pretty(periods[i].day)}</span>)}</div>
      </div>
-   </div>}
+   </div>{hover?.surface==='plot'&&tooltip}</div>}
    <section className="coverageActiveDates" aria-label="Días con publicaciones registradas">
     <div className="coverageActiveHead"><strong><i/> Días con publicaciones</strong><span>{daysWithNews.length} de {days.length} días</span></div>
-    <svg className="coverageDayStrip" viewBox="0 0 1000 22" preserveAspectRatio="none" role="img" aria-label={daysWithNews.length+' fechas con publicaciones de '+days.length+' días del historial'}>
+    <div className="coverageHoverFrame coverageDailyHover" onPointerLeave={()=>setHover(null)}><svg className="coverageDayStrip" viewBox="0 0 1000 22" preserveAspectRatio="none" role="img" aria-label={daysWithNews.length+' fechas con publicaciones de '+days.length+' días del historial'}>
       <rect className="coverageStripBase" x="0" y="2" width="1000" height="18" rx="3"/>
-      {days.map((d,index)=>d.total>0&&<rect key={d.day} data-day={d.day} className="coverageStripNews" x={Math.max(0,Math.min(1000-Math.max(2.1,1000/days.length-0.6),index*1000/days.length))} y="2" width={Math.max(2.1,1000/days.length-.6)} height="18" rx=".8"><title>{formatDay(d.day)} · {labelNotes(d.total)}</title></rect>)}
+      {days.map((d,index)=>d.total>0&&<rect key={d.day} data-day={d.day} className="coverageStripNews" onPointerEnter={e=>{if(e.pointerType!=='touch')showDay(d,index)}} onClick={()=>{setSelected(d.day);setHover(null)}} x={Math.max(0,Math.min(1000-Math.max(2.1,1000/days.length-0.6),index*1000/days.length))} y="2" width={Math.max(2.1,1000/days.length-.6)} height="18" rx=".8"><title>{formatDay(d.day)} · {labelNotes(d.total)}</title></rect>)}
       <line className="coverageStripSelected" x1={(days.findIndex(d=>d.day===active.day)+.5)*1000/days.length} x2={(days.findIndex(d=>d.day===active.day)+.5)*1000/days.length} y1="0" y2="22"/>
-    </svg>
+    </svg>{hover?.surface==='strip'&&tooltip}</div>
     <div className="coverageStripBounds"><span>{pretty(days[0].day)}</span><span>{pretty(days.at(-1)!.day)}</span></div>
     {daysWithNews.length?<div className="coverageDateChips">{visibleNewsDays.map(d=><button className="coverageDateChip" key={d.day} type="button" aria-pressed={d.day===active.day} data-day={d.day} onClick={()=>setSelected(d.day)} title={formatDay(d.day)+' · '+labelNotes(d.total)} aria-label={formatDay(d.day)+': '+labelNotes(d.total)}><span>{pretty(d.day)}</span><b>{d.total}</b></button>)}{daysWithNews.length>18&&<button className="coverageMoreDates" type="button" aria-expanded={allActiveDays} onClick={()=>setAllActiveDays(v=>!v)}>{allActiveDays?'Ver menos':'Ver '+(daysWithNews.length-18)+' fechas más'}</button>}</div>:<small>Sin publicaciones registradas en la muestra.</small>}
    </section>
@@ -115,6 +123,7 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
      <div className="coverageDetailHeader"><div><h4>{formatDay(active.day)}{milestoneName(active.day)?' · '+milestoneName(active.day):''}</h4><small>{labelNotes(active.total)} registradas · {active.sources.length} medios</small></div>
        <label className="coverageDatePicker">Explorar fecha<select aria-label="Seleccionar fecha de cobertura" value={active.day} onChange={e=>setSelected(e.target.value)}>{selectableDays.map(d=><option value={d.day} key={d.day}>{pretty(d.day)} · {d.total} notas{milestoneName(d.day)?' · '+milestoneName(d.day):''}</option>)}</select><input type="date" aria-label="Elegir cualquier fecha del historial" min={days[0].day} max={days.at(-1)!.day} value={active.day} onChange={e=>{if(days.some(d=>d.day===e.target.value))setSelected(e.target.value)}}/></label></div>
      {active.sources.length?active.sources.map(s=><div className="coverageSourceRank" key={s.name}><span><i style={{background:color(s.name)}}/>{s.name}</span><span className="coverageRankTrack"><i style={{width:`${s.count/active.total*100}%`,background:color(s.name)}}/></span><b>{s.count} · {Math.round(s.count/active.total*100)}%</b></div>):<p>No hay publicaciones registradas para este día en la muestra.</p>}
+     {(press.length>0||official.length>0)&&<section className="coverageArticleList" aria-label="Publicaciones de la fecha seleccionada"><h4>Noticias publicadas ese día <small>{press.length}</small></h4>{press.length?articleLinks(press):<p>Sin notas de prensa registradas.</p>}{official.length>0&&<><h4 className="coverageOfficialHeading">Comunicados oficiales <small>{official.length}</small></h4>{articleLinks(official)}</>}</section>}
    </div><small className="coverageFootnote">Volumen observado, no audiencia ni ubicación en portada. Un día sin registros no demuestra ausencia de cobertura.</small>
  </section>;
 }

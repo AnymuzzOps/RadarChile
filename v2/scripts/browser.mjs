@@ -54,9 +54,17 @@ try {
   assert.equal(await chart.locator('.coverageStripNews[data-day="2026-11-26"]').count(),1);
   assert.equal(await chart.locator('.curveActiveBand').count(),await chart.locator('.coverageStripNews').count());
   assert.ok((await chart.locator('.curveFill').getAttribute('clip-path')).startsWith('url(#coverage-active-'));
+  await chart.locator('.curveFrame g[data-day="2026-11-26"]').hover();
+  await chart.getByRole('tooltip').waitFor();
+  assert.match(await chart.getByRole('tooltip').innerText(),/T13/i);
   await chart.locator('.coverageDateChip[data-day="2026-11-26"]').click();
   assert.equal(await chart.locator('.coverageDateChip[data-day="2026-11-26"]').getAttribute('aria-pressed'),'true');
   assert.equal(await chart.locator('input[type=date]').inputValue(),'2026-11-26');
+  assert.ok(await chart.locator('.coverageArticleLink[href^="https://"]').count()>0);
+  assert.match(await chart.locator('.coverageArticleList').innerText(),/T13/i);
+  await p.getByRole('heading',{name:'¿Qué medios requieren seguimiento?'}).waitFor();
+  assert.equal(await p.getByText('Ver detalle por medio y enlaces',{exact:true}).count(),0);
+  assert.ok(await p.locator('a.coverageSourcesLink[href="/fuentes"]').count()>0);
   if(width===390||width===1440)await chart.screenshot({path:`/tmp/fusion-curve-active-${width}.png`});
   await chart.getByRole('button',{name:'Medios',exact:true}).click();
   assert.ok(await chart.locator('.coverageDay').count()>=36,'Missing dates in full timeline');
@@ -100,6 +108,7 @@ try {
   await p.goto('http://localhost:8791/fuentes');
   await p.getByRole('heading',{name:'Fuentes y medios',exact:true}).waitFor();
   await p.getByRole('heading',{name:'Estado de las fuentes directas'}).waitFor();
+  await p.getByRole('heading',{name:'¿Qué medios cubren las noticias clave?'}).waitFor();
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Fuentes overflow '+width);
   if(width===390||width===1440){await p.goto('http://localhost:8791/ranking');await p.locator('.editionRankRow').first().waitFor();await p.screenshot({path:`/tmp/fusion-ranking-${width}.png`,fullPage:true});}
   for(const route of ['/metodologia']){
