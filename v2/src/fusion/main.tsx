@@ -30,6 +30,7 @@ import '@fontsource-variable/manrope/wght.css'
 import type { Edition, Story } from '../shared/edition'
 import { sections, stamp, plural, two, words, criteria, weights } from './utils'
 import { Dashboard, ArticleLink } from './dashboard'
+import { HeroCoverage } from './hero-coverage'
 import { coverageInsight,formatDay } from '../shared/coverage-insight'
 import './style.css'
 
@@ -64,7 +65,7 @@ function App({ data: initial }: { data: Edition }) {
   const checked = data.channels.map((c) => c.checked).filter((at): at is string => !!at && Number.isFinite(Date.parse(at))).sort()
   const latestCheck = checked.at(-1)
   const recentSources = data.channels.filter((c) => c.success && Date.parse(c.success) >= Date.now() - 3600000 && ['ok', 'unchanged'].includes(c.status)).length
-  const monitorText = window.radarArchive ? 'Monitoreo en vivo no conectado' : data.monitorEnabled===false ? 'Esperando actualización automática' : !latestCheck ? 'Monitor sin consultas verificadas' : recentSources === 0 ? 'Sin fuentes consultadas con éxito en la última hora' : recentSources + ' de ' + data.channels.length + ' fuentes con éxito en la última hora' + (data.lastIngestStatus ? ' · Última ingesta: '+data.lastIngestStatus : '')
+  const monitorText = window.radarArchive ? 'Monitoreo en vivo no conectado' : data.monitorEnabled===false ? 'Esperando actualización automática' : !latestCheck ? 'Monitor sin consultas verificadas' : recentSources === 0 ? 'Sin fuentes consultadas con éxito en la última hora' : recentSources + '/' + data.channels.length + ' fuentes · última hora' + (data.lastIngestStatus==='parcial' ? ' · Ingesta parcial' : '')
 
   const [panel, setPanel] = useState<Panel | null>(null)
   const [query, setQuery] = useState('')
@@ -223,9 +224,9 @@ function App({ data: initial }: { data: Edition }) {
               <p>Qué pasó, quién lo cubrió y cuándo.</p>
               <div className="monitorStatus" role="status">
                 <span className={isArchive ? 'archiveBadge' : 'editionBadge'}>{isArchive ? 'Edición histórica' : story.automatic ? 'Edición directa' : 'Muestra verificada'} · corte {stamp(story.cut)}</span>
-                <span>{monitorText}{latestCheck && !window.radarArchive ? ' · Última consulta: ' + stamp(latestCheck) : ''}</span>
+                <span title={latestCheck?'Última consulta: '+stamp(latestCheck):undefined}>{monitorText}</span>
+                <small className="missionCaveat">Muestra parcial de prensa.</small>
               </div>
-              <small className="missionCaveat">La muestra no representa toda la prensa.</small>
             </div>
             <div className="lead">
               <div key={story.id} className="intro">
@@ -256,6 +257,7 @@ function App({ data: initial }: { data: Edition }) {
                   </button>
                 </div>
               </div>
+              <HeroCoverage story={story} start={dateInsight.start?.day} onOpen={()=>navigate(1)}/>
               <div className="actions">
                 <button className="mainAction" onClick={() => navigate(1)}>
                   <ChartNoAxesColumn size={21} strokeWidth={2.6} />
@@ -320,6 +322,7 @@ function App({ data: initial }: { data: Edition }) {
                     key={s.id}
                     className={'thumbnail ' + (story.id === s.id ? 'selected' : '')}
                     aria-pressed={story.id === s.id}
+                    aria-label={(i+1)+'. '+s.title+' · importancia '+s.score+' de 100'}
                     onClick={() => choose(s)}
                   >
                     <StoryImage story={s} className="storyThumbPhoto" />
