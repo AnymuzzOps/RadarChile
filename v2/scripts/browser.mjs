@@ -10,6 +10,8 @@ try {
   await p.getByRole('heading',{name:/Las 5 noticias clave de Chile/}).waitFor();
   await p.getByText(/Edición histórica|Muestra verificada|Edición directa/).first().waitFor();
   assert.equal(await p.locator(".thumbnail").count(),5);
+  const scene=p.locator('.scene').first();await scene.waitFor();
+  assert.ok(await scene.evaluate(el=>el.classList.contains('storyPhotoBlank')||(el instanceof HTMLImageElement&&el.src.startsWith('https://')&&!/unsplash|\/andes\.webp|\/bosque\.webp/.test(el.src))));
   assert.ok(await p.locator('a[href="/observatorio"]').count()>0);
   assert.ok(await p.locator('a[href="/ranking"]').count()>0);
   await p.getByRole("button",{name:"Ver cobertura"}).click();

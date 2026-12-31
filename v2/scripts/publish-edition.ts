@@ -5,6 +5,7 @@ import { normalizeParams, type SqlDb } from '../src/worker/db';
 import { runIngest } from '../src/worker/ingest';
 import { getEdition } from '../src/worker/edition';
 import { enrichHistoricalCoverage } from '../src/worker/historical-backfill';
+import { enrichCoverPhotos } from '../src/worker/edition-photos';
 
 async function main(){
  mkdirSync('.radar-state',{recursive:true});
@@ -21,6 +22,9 @@ async function main(){
    if(outcome.run.sourcesOk===0)throw Error('No hubo consultas exitosas: se conserva la edición anterior.');
    const edition=await getEdition(db,now,true,60,true);
    await enrichHistoricalCoverage(db,edition,now);
+   await enrichCoverPhotos(edition);
+   const coverPhotos=edition.cover.filter(id=>edition.stories.find(s=>s.id===id)?.photo).length;
+   console.log('Fotografías de publicaciones vinculadas: '+coverPhotos+'/'+edition.cover.length+' en portada.');
    if(!edition.stories.some(s=>s.automatic||s.articles.some(a=>a.observed)))throw Error('Sin acontecimientos automáticos: se conserva la edición anterior.');
    if(edition.cover.length!==5)throw Error('Portada incompleta.');
    let body=JSON.stringify(edition);
