@@ -16,7 +16,7 @@ test('separates verified occurrence from first press, later first reports and pe
 test('unknown occurrence does not infer a start date, and official-only has no peak',()=>{
  const result=coverageInsight('unknown',[a('Gobierno','2026-12-03T10:00:00Z',true)]);
  assert.equal(result.start,undefined);assert.equal(result.first,null);assert.equal(result.peak,null);
- assert.match(result.paragraphs[0],/no está confirmada/i);
+ assert.match(result.paragraphs[0],/no ha verificado/i);
 });
 test('archive is explicitly labeled; ties and same-day reports do not fabricate later arrivals',()=>{
  const r=coverageInsight('old',[a('A','2026-09-01T10:00:00Z'),a('A','2026-09-02T10:00:00Z')],true);

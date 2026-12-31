@@ -28,6 +28,7 @@ import '@fontsource-variable/manrope/wght.css'
 import type { Edition, Story } from '../shared/edition'
 import { sections, stamp, plural, two, words, criteria, weights } from './utils'
 import { Dashboard, ArticleLink } from './dashboard'
+import { coverageInsight,formatDay } from '../shared/coverage-insight'
 import './style.css'
 
 type Panel = 'Buscar' | 'Guardados' | 'Fuentes' | 'Metodología' | 'Menú' | 'Compartir' | 'Prioridad'
@@ -54,6 +55,7 @@ function App({ data: initial }: { data: Edition }) {
   const cover = data.cover.map((id) => data.stories.find((s) => s.id === id)!)
   const [id, select] = useState(currentId() || cover[0].id)
   const story = data.stories.find((s) => s.id === id) || cover[0]
+  const dateInsight=coverageInsight(story.id,story.articles,story.origin==='Kimün')
   const idx = cover.indexOf(story)
   const isArchive = Boolean(window.radarArchive) || story.origin === 'Kimün' || Date.parse(story.updated)<Date.now()-7*86400000
   const checked = data.channels.map((c) => c.checked).filter((at): at is string => !!at && Number.isFinite(Date.parse(at))).sort()
@@ -244,12 +246,11 @@ function App({ data: initial }: { data: Edition }) {
                 <div className="metadata">
                   <span>
                     <Clock3 />
-                    {story.origin === 'Kimün'
-                      ? 'Archivo'
-                      : story.automatic
-                        ? 'Automático'
-                        : 'Actualizado'}{' '}
-                    · {story.origin === 'Muestra verificada' ? new Intl.DateTimeFormat('es-CL',{dateStyle:'medium',timeZone:'America/Santiago'}).format(new Date(story.updated)) : stamp(story.updated)}
+                    {dateInsight.start
+                      ? 'Inicio documentado · '+formatDay(dateInsight.start.day)
+                      : dateInsight.first
+                        ? (story.origin==='Kimün'?'Primer registro del archivo · ':'Primer registro de prensa · ')+formatDay(dateInsight.first.day)
+                        : 'Inicio por confirmar'}
                   </span>
                   <button onClick={() => open('Fuentes')}>
                     <Newspaper />
