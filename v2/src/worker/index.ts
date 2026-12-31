@@ -86,11 +86,11 @@ app.get('/api/health', async (c) => {
   const db = createD1Db(c.env.DB);
   const health = await getHealth(db, c.env.AI_SUMMARY === 'true' && Boolean(c.env.AI));
   c.header('Cache-Control', 'no-store');
-  return c.json(health, health.ok ? 200 : 503);
+  return c.json({...health,monitorEnabled:c.env.INGEST_ENABLED==='true',roundMinutes:Math.ceil(SOURCES.length/shardSizeOf(c.env))*5}, health.ok ? 200 : 503);
 });
 
 app.get('/api/edition', async (c) => {
- try {return c.json(await getEdition(createD1Db(c.env.DB),new Date()));} catch (error) {return handleError(c,error);}
+ try {return c.json(await getEdition(createD1Db(c.env.DB),new Date(),c.env.INGEST_ENABLED==='true',Math.ceil(SOURCES.length/shardSizeOf(c.env))*5));} catch (error) {return handleError(c,error);}
 });
 app.get('/api/overview', async (c) => {
   try {

@@ -59,7 +59,7 @@ function App({ data: initial }: { data: Edition }) {
   const checked = data.channels.map((c) => c.checked).filter((at): at is string => !!at && Number.isFinite(Date.parse(at))).sort()
   const latestCheck = checked.at(-1)
   const recentSources = data.channels.filter((c) => c.success && Date.parse(c.success) >= Date.now() - 3600000 && ['ok', 'unchanged'].includes(c.status)).length
-  const monitorText = window.radarArchive ? 'Monitoreo en vivo no conectado' : !latestCheck ? 'Monitor sin consultas verificadas' : recentSources === 0 ? 'Sin fuentes consultadas con éxito en la última hora' : recentSources + ' de ' + data.channels.length + ' fuentes con éxito en la última hora' + (data.lastIngestStatus ? ' · Última ingesta: '+data.lastIngestStatus : '')
+  const monitorText = window.radarArchive ? 'Monitoreo en vivo no conectado' : data.monitorEnabled===false ? 'Monitor automático desactivado' : !latestCheck ? 'Monitor sin consultas verificadas' : recentSources === 0 ? 'Sin fuentes consultadas con éxito en la última hora' : recentSources + ' de ' + data.channels.length + ' fuentes con éxito en la última hora' + (data.lastIngestStatus ? ' · Última ingesta: '+data.lastIngestStatus : '')
 
   const [panel, setPanel] = useState<Panel | null>(null)
   const [query, setQuery] = useState('')

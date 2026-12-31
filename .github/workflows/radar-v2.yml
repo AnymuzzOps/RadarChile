@@ -50,6 +50,7 @@ jobs:
           name: fusion-evidencia
           path: /tmp/fusion-*.png
       - name: Diagnóstico de fuentes sin publicación
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 5
         continue-on-error: true
         run: npx --no-install tsx scripts/diagnose-v2.ts

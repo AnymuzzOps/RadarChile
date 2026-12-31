@@ -29,7 +29,7 @@ function photoKey(title:string,category:string,region:string):string{
  if(category==='ambiente')return 'andes';
  return 'andes';
 }
-export async function getEdition(db:SqlDb,now=new Date()):Promise<Edition>{
+export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,monitorRoundMinutes=55):Promise<Edition>{
  const [listed,polls,last]=await Promise.all([
    listEvents(db,{limit:50},now),
    db.all<Poll>('SELECT id,last_fetch_at,last_success_at,last_error,last_items,last_status FROM sources'),
@@ -40,10 +40,10 @@ export async function getEdition(db:SqlDb,now=new Date()):Promise<Edition>{
    const p=pollById.get(s.id);
    return {name:s.name,official:s.type==='oficial',regional:s.type==='regional',url:s.feedUrl,
      checked:p?.last_fetch_at??null,success:p?.last_success_at??null,changed:null,next:'',
-     status:!p?.last_fetch_at?'pending':p.last_error?'error':'ok',method:s.feedKind,fetched:p?.last_items??0,inserted:0,failures:0,error:p?.last_error??'',interval:55};
+     status:!p?.last_fetch_at?'pending':p.last_error?'error':'ok',method:s.feedKind,fetched:p?.last_items??0,inserted:0,failures:0,error:p?.last_error??'',interval:monitorRoundMinutes};
  });
  const historic=historicalEdition();
- if(!listed.events.length)return {...historic,channels,lastIngestStatus:last?.status??null};
+ if(!listed.events.length)return {...historic,channels,lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
  const ids=listed.events.map(e=>e.id),slots=ids.map(()=>'?').join(',');
  const [news,details]=await Promise.all([
   db.all<News>(`SELECT a.id,a.event_id,a.source_id,a.title,a.url,a.published_at,a.fetched_at,s.name,s.type FROM articles a JOIN sources s ON a.source_id=s.id WHERE a.event_id IN (${slots}) ORDER BY a.published_at ASC,a.id ASC`,ids),
@@ -72,6 +72,6 @@ export async function getEdition(db:SqlDb,now=new Date()):Promise<Edition>{
    articles,media:[...new Set([...expected.map(s=>s.name),...extras.map(a=>a.name)])],cut,origin:'RadarChile',...photos[image],
    score:Math.round(e.scores.score),updated:e.lastArticleAt,count:new Set(articles.filter(a=>!a.official).map(a=>a.source)).size,automatic:true,coverage});
  }
- if(!stories.length)return {...historic,channels,lastIngestStatus:last?.status??null};
- return {stories:[...stories,...historic.stories],cover:stories.slice(0,5).map(e=>e.id),cut,commit:archive.commit,total:archive.total,channels,direct:true,lastIngestStatus:last?.status??null};
+ if(!stories.length)return {...historic,channels,lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
+ return {stories:[...stories,...historic.stories],cover:stories.slice(0,5).map(e=>e.id),cut,commit:archive.commit,total:archive.total,channels,direct:true,lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
 }
