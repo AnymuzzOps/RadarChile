@@ -1,16 +1,14 @@
-import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { ArrowUpRight, Newspaper, ChartNoAxesColumn } from 'lucide-react';
 import type { Edition } from '../shared/edition';
 import { coverageInsight,formatDay } from '../shared/coverage-insight';
 import { CoverageInsight } from '../client/components/CoverageInsight';
 import { CoverageByDate } from '../client/components/CoverageByDate';
-import { EditionPage } from './edition-page';
 import { StoryImage } from './story-image';
 import { displayStoryPhoto } from '../shared/story-photos';
 import { day,plural } from './utils';
 
-function Observatory({edition}:{edition:Edition}){
+export function Observatory({edition}:{edition:Edition}){
  const stories=edition.cover.map(id=>edition.stories.find(s=>s.id===id)).filter(s=>s!==undefined);
  const [selection,setSelection]=useState(()=>new URLSearchParams(location.search).get('caso')??'');
  const story=stories.find(s=>s.id===selection)??stories[0];
@@ -34,4 +32,3 @@ function Observatory({edition}:{edition:Edition}){
   </section>
  </>;
 }
-createRoot(document.getElementById('root')!).render(<EditionPage title="Observatorio de las 5 noticias" subtitle="Las cinco noticias más relevantes de la edición. Selecciona cualquiera para ver el análisis actualizado de su cobertura." section="observatorio">{edition=><Observatory edition={edition}/>}</EditionPage>);

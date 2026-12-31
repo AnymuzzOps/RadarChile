@@ -1615,3 +1615,12 @@ body{margin:0;background:var(--back);}
  .thumbnail{min-width:0;width:100%;height:74px;border-radius:8px;padding:5px 4px;gap:3px}.thumbnail strong{font-size:10px;line-height:1.13;font-weight:700;max-width:100%;overflow-wrap:anywhere;text-wrap:pretty}.thumbnail span{font-size:10px;display:flex;flex-wrap:wrap;gap:1px}.thumbnail .thumbScore{margin-left:2px;font-size:8px}
 }
 @media (max-width:370px){.actions .mainAction,.actions .sources{padding:0 8px;font-size:11px}.actions .round{width:33px}.thumbnail strong{font-size:9px}}
+
+/* One persistent header: identical dimensions on every public route. */
+.appHeader.solid .head{height:clamp(72px,9.5svh,94px)}
+.appHeader nav>a{font-size:14px;height:100%;position:relative;color:#dae0e5;white-space:nowrap}
+.appHeader nav>a.current,.appHeader nav>a:hover{color:#fff}
+@media(max-width:1000px){.appHeader.solid .head{height:72px}}
+@media(max-width:740px){.appHeader.solid .head{height:64px}}
+.editionMain .prose{max-width:900px}
+.editionMain .prose p{line-height:1.7}
