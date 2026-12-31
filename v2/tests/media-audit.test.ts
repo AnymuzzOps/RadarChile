@@ -21,7 +21,7 @@ test('no alerts for brand-new, low-impact, archive or fewer than three recent ou
  assert.equal(mediaAudit(story({score:40}),d,now).reviewReady,false);
  assert.equal(mediaAudit(story({origin:'Kimün'}),d,now).reviewReady,false);
  assert.equal(mediaAudit(story({articles:[a('A','2026-12-27T08:00:00Z')]}),d,now).reviewReady,false);
- const dateOnly=story({articles:[a('A','2026-12-30T09:00:00Z',false,true),a('B','2026-12-30T10:00:00Z'),a('C','2026-12-30T11:00:00Z')]});
+ const dateOnly=story({articles:[a('A','2026-12-30T09:00:00Z',false,true),a('B','2026-12-30T10:00:00Z',false,true),a('C','2026-12-30T11:00:00Z',false,true)]});
  assert.equal(mediaAudit(dateOnly,d,now).reviewReady,false);
 });
 test('does not expect unrelated regional feeds; comparative counts preserve unknowns',()=>{

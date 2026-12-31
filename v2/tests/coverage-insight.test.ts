@@ -38,3 +38,5 @@ test('separates different fires instead of grouping by generic fire vocabulary',
  assert.equal(samePreventiveAlert('Gobierno actualiza Botón Rojo','Incendio en Paine deja víctimas'),false);
  assert.equal(samePreventiveAlert('Gobierno actualiza Botón Rojo','Gobierno presenta Botón Rojo'),true);
 });
+
+test('food safety alerts match product as well as hazard, not another Minsal notice',()=>{assert.equal(matchesVerifiedTopic('actual-listeria',[],'Alerta por listeria en queso de cabeza'),true);assert.equal(matchesVerifiedTopic('actual-listeria',[],'MINSAL alerta por semilla tóxica en pimienta'),false);assert.equal(matchesVerifiedTopic('actual-listeria',[],'Alerta por listeria en salmón'),false);});

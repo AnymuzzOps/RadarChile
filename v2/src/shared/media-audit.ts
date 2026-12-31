@@ -102,12 +102,12 @@ export function coverageAlerts(edition:Edition,scope:'cover'|'direct'='cover',no
  const cut=dateMs(edition.lastIngestAt??edition.cut),reference=Number.isFinite(cut)?Math.min(cut,now.getTime()):now.getTime();
  const cases=(scope==='cover'?edition.cover.flatMap(id=>{const s=byId.get(id);return s?[s]:[]}):edition.stories.filter(s=>s.publicInterest?.level==='direct'&&s.origin!=='Kimün'&&dateMs(s.updated)>=reference-7*DAY));
  const cards=cases.map(story=>({story,...mediaAudit(story,edition,now)})).sort((a,b)=>b.counts.review-a.counts.review||b.story.score-a.story.score);
- const byMedium=new Map<string,{name:string;homepage?:string;cases:{story:Story;checked:string|null;benchmarkAt:string|null}[]}>();
- for(const card of cards)for(const row of card.rows.filter(r=>r.state==='review')){
+ const byMedium=new Map<string,{name:string;homepage?:string;cases:{story:Story;state:'review'|'late';checked:string|null;benchmarkAt:string|null;firstArticle?:Article;minimumLagHours?:number}[]}>();
+ for(const card of cards)for(const row of card.rows.filter(r=>r.state==='review'||(r.afterBenchmark&&!!r.channel))){
   const entry=byMedium.get(row.name)??{name:row.name,homepage:row.homepage,cases:[]};
-  entry.cases.push({story:card.story,checked:row.channel?.checked??null,benchmarkAt:card.benchmarkAt});
+  entry.cases.push({story:card.story,state:row.state==='review'?'review':'late',checked:row.channel?.checked??null,benchmarkAt:card.benchmarkAt,firstArticle:row.firstArticle,minimumLagHours:row.minimumLagHours});
   byMedium.set(row.name,entry);
  }
- const media=[...byMedium.values()].sort((a,b)=>b.cases.length-a.cases.length||a.name.localeCompare(b.name,'es'));
- return {cards,media,alertCases:cards.filter(c=>c.counts.review>0).length,missingPairs:cards.reduce((sum,c)=>sum+c.counts.review,0),unknownPairs:cards.reduce((sum,c)=>sum+c.counts.unknown+c.counts.pending,0)};
+ const media=[...byMedium.values()].map(m=>({...m,missing:m.cases.filter(c=>c.state==='review').length,late:m.cases.filter(c=>c.state==='late').length})).sort((a,b)=>b.missing-a.missing||b.late-a.late||a.name.localeCompare(b.name,'es'));
+ return {cards,media,alertCases:cards.filter(c=>c.counts.review>0).length,missingMedia:media.filter(m=>m.missing>0).length,lateMedia:media.filter(m=>m.late>0).length,missingPairs:cards.reduce((sum,c)=>sum+c.counts.review,0),unknownPairs:cards.reduce((sum,c)=>sum+c.counts.unknown+c.counts.pending,0)};
 }

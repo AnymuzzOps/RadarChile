@@ -323,6 +323,46 @@
         "title": "Emol repasa antecedentes de la crisis del Mapocho",
         "link": "https://www.emol.com/noticias/Nacional/2026/12/15/1219940/los-bronces-contaminacion-mapocho.html",
         "official": false
+      },
+      {
+        "source": "El Mostrador",
+        "date": "2026-12-08T15:00:00Z",
+        "dateOnly": true,
+        "title": "Contaminación por manganeso pone al Mapocho al límite",
+        "link": "https://www.elmostrador.cl/juego-limpio/2026/12/08/contaminacion-por-manganeso-pone-al-mapocho-al-limite",
+        "official": false
+      },
+      {
+        "source": "El Mostrador",
+        "date": "2026-12-15T15:00:00Z",
+        "dateOnly": true,
+        "title": "Agua del Mapocho no es apta para riego: Orrego exige a Anglo American asumir costos de la emergencia",
+        "link": "https://www.elmostrador.cl/noticias/pais/2026/12/15/agua-del-mapocho-no-es-apta-para-riego-orrego-exige-a-anglo-american-asumir-costos-de-la-emergencia/",
+        "official": false
+      },
+      {
+        "source": "El Mostrador",
+        "date": "2026-12-26T15:00:00Z",
+        "dateOnly": true,
+        "title": "Los Bronces: Tribunal Ambiental autoriza extender paralización hasta el 15 de enero",
+        "link": "https://www.elmostrador.cl/noticias/pais/2026/12/26/los-bronces-tribunal-ambiental-autoriza-extender-paralizacion-hasta-el-15-de-enero/",
+        "official": false
+      },
+      {
+        "source": "El Mostrador",
+        "date": "2026-12-28T15:00:00Z",
+        "dateOnly": true,
+        "title": "Crisis del Mapocho: Anglo American admite que siguen las filtraciones desde Los Bronces",
+        "link": "https://www.elmostrador.cl/noticias/pais/2026/12/28/crisis-del-mapocho-anglo-american-admite-que-siguen-las-filtraciones-desde-los-bronces/",
+        "official": false
+      },
+      {
+        "source": "El Mostrador",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Anglo American pone sobre la mesa US$100 millones por contaminación del Mapocho",
+        "link": "https://www.elmostrador.cl/noticias/pais/2026/12/30/cuanto-vale-contaminar-el-mapocho-anglo-american-pone-sobre-la-mesa-us100-millones/",
+        "official": false
       }
     ]
   },
@@ -496,6 +536,38 @@
         "dateOnly": true,
         "title": "Municipio coordina apoyo a familias afectadas",
         "link": "https://copesa-la-tercera-prod.cdn.arcpublishing.com/nacional/noticia/incendio-estructural-en-paine-afecto-a-cuatro-viviendas-y-dejo-a-cuatro-personas-fallecidas/",
+        "official": false
+      },
+      {
+        "source": "Emol",
+        "date": "2026-12-31T11:13:00Z",
+        "dateOnly": false,
+        "title": "Cuatro personas fallecidas deja incendio que afectó a viviendas en Paine",
+        "link": "https://www.emol.com/noticias/Nacional/2026/12/31/1221448/incendio-paine-cuatro-fallecidos.html",
+        "official": false
+      },
+      {
+        "source": "ADN Radio",
+        "date": "2026-12-31T10:46:00Z",
+        "dateOnly": false,
+        "title": "Tragedia en vísperas de Año Nuevo: incendio en Paine deja tres adultos y una niña muertos",
+        "link": "https://www.adnradio.cl/2026/12/31/tragedia-en-visperas-de-ano-nuevo-incendio-en-paine-deja-cuatro-muertos-y-tres-viviendas-destruidas/",
+        "official": false
+      },
+      {
+        "source": "TVN Noticias",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Tragedia en Paine: cuatro muertos deja gran incendio que afectó a casas",
+        "link": "https://www.24horas.cl/actualidad/nacional/tragedia-paine-muertos-incendio",
+        "official": false
+      },
+      {
+        "source": "TVN Noticias",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Relato de padre que perdió a su pareja e hija en incendio en Paine",
+        "link": "https://www.24horas.cl/actualidad/nacional/desgarrador-relato-padre-perdio-pareja-hija-incendio-paine",
         "official": false
       }
     ]
@@ -837,6 +909,125 @@
         "dateOnly": true,
         "title": "Incendio se aproxima a 300 hectáreas afectadas",
         "link": "https://www.radioagricultura.cl/noticias/nacional/incendio-forestal-consume-casi-300-hectareas-en-lampa-senapred-declaro-alerta-roja_20261231/",
+        "official": false
+      },
+      {
+        "source": "ADN Radio",
+        "date": "2026-12-30T19:53:00Z",
+        "dateOnly": false,
+        "title": "Senapred declara Alerta Roja en comuna de Lampa por incendio forestal",
+        "link": "https://www.adnradio.cl/2026/12/30/senapred-declara-alerta-roja-en-comuna-de-lampa-en-la-region-metropolitana-por-incendio-forestal/",
+        "official": false
+      },
+      {
+        "source": "Chilevisión Noticias",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Senapred declara alerta roja para la comuna de Lampa por incendio forestal",
+        "link": "https://www.chilevision.cl/noticias/nacional/senapred-declara-alerta-roja-para-la-comuna-de-lampa-por-incendio-forestal/amp/",
+        "official": false
+      },
+      {
+        "source": "TVN Noticias",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Alerta Roja por incendio forestal en Lampa: tres estructuras afectadas por el fuego",
+        "link": "https://www.24horas.cl/actualidad/nacional/alerta-roja-por-incendio-forestal-en-lampa-hay-riesgo-para-viviendas",
+        "official": false
+      }
+    ]
+  },
+  {
+    "id": "actual-listeria",
+    "title": "Alerta alimentaria por listeria en queso de cabeza distribuido en tres regiones",
+    "short": "Alerta alimentaria por listeria",
+    "category": "salud",
+    "region": "Nacional",
+    "summary": "El Ministerio de Salud informó una alerta el 30 de diciembre por listeria detectada en queso de cabeza de Cecinas Hinojosa. El producto afectado fue distribuido en Valparaíso, O’Higgins y la Región Metropolitana. Consulta los lotes y recomendaciones en el comunicado oficial.",
+    "image": "",
+    "patterns": [
+      "listeria",
+      "queso de cabeza"
+    ],
+    "articles": [
+      {
+        "source": "Ministerio de Salud",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "MINSAL informa Alerta Alimentaria por presencia de listeria en Queso de Cabeza marca Cecinas Hinojosa Limitada",
+        "link": "https://www.minsal.cl/minsal-informa-alerta-alimentaria-por-presencia-de-listeria-en-queso-de-cabeza-marca-cecinas-hinojosa-limitada-distribuido-en-3-regiones-del-pais/",
+        "official": true
+      },
+      {
+        "source": "Meganoticias",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Minsal emite alerta alimentaria por presencia de listeria en queso de cabeza",
+        "link": "https://www.meganoticias.cl/nacional/539862-minsal-alerta-alimentaria-listeria-queso-de-cabeza-cecinas-hinojosa-30-12-2026.html",
+        "official": false
+      },
+      {
+        "source": "ADN Radio",
+        "date": "2026-12-30T23:37:00Z",
+        "dateOnly": false,
+        "title": "Minsal emite alerta alimentaria por Listeria en queso de cabeza: revisa la marca y cómo identificarlo",
+        "link": "https://www.adnradio.cl/2026/12/30/minsal-emite-alerta-alimentaria-por-listeria-en-queso-de-cabeza-revisa-la-marca-y-como-identificarlo/",
+        "official": false
+      },
+      {
+        "source": "El Rancagüino",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Alerta alimentaria por listeria en queso de cabeza distribuido en O’Higgins",
+        "link": "https://www.elrancaguino.cl/2026/12/30/alerta-alimentaria-por-listeria-afecta-a-queso-de-cabeza-distribuido-en-rancagua-y-otras-comunas-de-ohiggins/",
+        "official": false
+      },
+      {
+        "source": "Emol",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Minsal emite alerta alimentaria por presencia de listeria en queso de cabeza distribuido en tres regiones",
+        "link": "https://www.emol.com/noticias/Nacional/2026/12/31/1221449/minsal-alerta-alimentaria-queso-cabeza.html",
+        "official": false
+      },
+      {
+        "source": "T13",
+        "date": "2026-12-31T09:09:00Z",
+        "dateOnly": false,
+        "title": "Minsal emite alerta alimentaria en queso de cabeza distribuido en tres regiones: revisa la marca y los lotes",
+        "link": "https://www.t13.cl/noticia/nacional/minsal-emite-alerta-alimentaria-queso-cabeza-distribuido-tres-regiones-revisa-m-31-12-2026",
+        "official": false
+      },
+      {
+        "source": "Diario Financiero",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Minsal emite alerta alimentaria en tres regiones por producto contaminado con listeria",
+        "link": "https://www.df.cl/regiones/minsal-emite-alerta-alimentaria-por-listeria-en-valparaiso-o-higgins-y-rm",
+        "official": false
+      },
+      {
+        "source": "TVN Noticias",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Minsal emite alerta alimentaria por listeria en queso de cabeza distribuido en tres regiones",
+        "link": "https://www.24horas.cl/actualidad/nacional/minsal-alerta-alimentaria-listeria-queso-de-cabeza-distribuido-tres-regiones",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Detectan listeria en queso de cabeza comercializado en tres regiones",
+        "link": "https://www.biobiochile.cl/noticias/servicios/toma-nota/2026/12/31/detectan-listeria-en-queso-de-cabeza-comercializado-en-tres-regiones-revisa-donde-se-vendio.shtml",
+        "official": false
+      },
+      {
+        "source": "SoyChile",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Alerta alimentaria por listeria en queso de cabeza llega a Cartagena",
+        "link": "https://www.soychile.cl/San-Antonio/Sociedad/2026/12/31/978113/alerta-alimentaria-listeria-queso-cartagena.html",
         "official": false
       }
     ]
