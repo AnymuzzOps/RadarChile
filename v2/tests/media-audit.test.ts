@@ -48,3 +48,5 @@ test('a recent accessible feed checked before the deadline remains pending, not 
  const d=edition([channel('T13',{checked:'2026-12-31T15:55:00Z',success:'2026-12-31T15:55:00Z'}),channel('ADN Radio',{checked:'2026-12-31T17:10:00Z',success:'2026-12-31T17:10:00Z'})],s);
  const audit=mediaAudit(s,d,time);assert.equal(audit.reviewReady,true);assert.equal(audit.rows.find(r=>r.name==='T13')?.state,'pending');assert.equal(audit.rows.find(r=>r.name==='ADN Radio')?.state,'review');
 });
+
+test('a new announcement is not marked late by comparison with an old policy proposal',()=>{const s=story({score:71,publicInterest:{level:'direct',area:'economía real',reason:'Medida actual'},articles:[a('BioBioChile','2025-07-30T14:00:00Z'),a('T13','2026-12-31T10:00:00Z'),a('Emol','2026-12-31T11:00:00Z'),a('Cooperativa','2026-12-31T12:00:00Z')]});const d=edition([channel('BioBioChile'),channel('T13'),channel('Emol'),channel('Cooperativa')],s);const audit=mediaAudit(s,d,now);assert.equal(audit.reviewReady,false);assert.ok(audit.rows.every(r=>!r.afterBenchmark));assert.equal(coverageAlerts(d).lateMedia,0);});
