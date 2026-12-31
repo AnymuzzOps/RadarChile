@@ -8,7 +8,7 @@ const examples:[string,string,InterestLevel][]=[
  ['Incendio forestal en Lampa bajo alerta roja','Evacúan viviendas por la emergencia.','direct'],
  ['Arancel de Estados Unidos al cobre refinado: de la propuesta a la decisión','El 15% se aplica desde enero; la medida afecta las exportaciones chilenas y el empleo.','direct'],
  ['Incendio fatal en viviendas de Paine','Bomberos informó que cuatro personas fallecieron.','direct'],
- ['Caso Convenios: investigación y juicio de la arista Kimün','Tribunal condenó a acusados por fraude de fondos públicos del GORE.','direct'],
+ ['Caso Convenios: investigación y juicio de la arista Kimün','Tribunal condenó a acusados por fraude de fondos públicos del GORE.','context'],
  ['Schalper anunció 150 millones de dólares en inversión pública para enfrentar el desempleo','INE reporta más de un millón de cesantes en Chile.','direct'],
  ['Reajuste de peajes y TAG para 2027','Tarifas de autopistas aumentarán 4,8%.','direct'],
  ['MINSAL informa alerta alimentaria por listeria','El producto fue distribuido en tres regiones.','direct'],
@@ -35,3 +35,5 @@ test('Importance remains score-ordered within direct events but context cannot d
  const item=(id:string,score:number,level:InterestLevel,count=1)=>({id,score,updated:date,count,publicInterest:{level,area:'fixture',reason:'fixture'}});
  assert.deepEqual(rankForCover([item('context',99,'context'),item('offscope',100,'excluded'),item('direct-low',55,'direct'),item('direct-high',70,'direct'),item('official',65,'direct',0)],new Date(date)).map(s=>s.id),['direct-high','direct-low','official','context']);
 });
+
+test('Kimün stays as context even when a later judicial headline arrives; a distinct public emergency remains direct',()=>{assert.equal(assessPublicInterest({...domestic,title:'Caso Convenios: nuevo fallo por arista Kimün',summary:'Tribunal condena a acusados por malversación de fondos públicos'}).level,'context');assert.equal(assessPublicInterest({...domestic,title:'Alerta por contaminación de agua potable',summary:'Vecinos y familias afectadas'}).level,'direct');});

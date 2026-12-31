@@ -2,7 +2,7 @@ import type { SqlDb } from './db';
 import { listEvents } from './queries';
 import { inferEventStart } from '../shared/event-starts';
 import { rankForCover } from '../shared/edition-ranking';
-import { assessPublicInterest } from '../shared/public-interest';
+import { assessPublicInterest,isKimunCourtCase } from '../shared/public-interest';
 import { verifiedStories,remainingLiveStories } from './verified';
 import { SOURCES, CATEGORY_LABELS } from '../shared/sources';
 import { chooseStoryPhoto,sharedStoryImages } from '../shared/story-photos';
@@ -88,7 +88,7 @@ export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,mo
  const eligible=[...remaining,...verified].flatMap(s=>{
    const fromVerified=s.origin==='Muestra verificada';
    const context=fromVerified?[s.short,s.summary,...s.articles.map(a=>a.title)].join(' '):s.summary;
-   const publicInterest=assessPublicInterest({title:s.title,summary:context,urls:s.articles.map(a=>a.link),region:s.region,sourceType:s.articles.every(a=>a.official)?'oficial':'nacional'});
+   const publicInterest=assessPublicInterest({eventId:s.id,title:s.title,summary:context,urls:s.articles.map(a=>a.link),region:s.region,sourceType:s.articles.every(a=>a.official)?'oficial':'nacional'});
    if(publicInterest.level==='excluded')return [];
    return [{...s,publicInterest,reason:s.reason+' '+(publicInterest.level==='direct'?'Impacto directo: ':'Contexto: ')+publicInterest.reason}];
  });
@@ -98,6 +98,6 @@ export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,mo
  const photoStories=[...ordered,...archived];
  const blockedPhotos=sharedStoryImages(photoStories);
  for(const story of photoStories)story.photo=chooseStoryPhoto(story,blockedPhotos);
- const cover=[...ordered,...archived].slice(0,5).map(s=>s.id);
+ const cover=[...ordered,...archived].filter(s=>s.id!=='actual-kimun'&&!isKimunCourtCase(s.title)).slice(0,5).map(s=>s.id);
  return {stories:[...ordered,...archived],cover,cut:ordered.length?last?.finished_at??verified[0].cut:historic.cut,commit:archive.commit,total:archive.total,channels,direct:ordered.some(s=>s.automatic),lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null,rankingComplete:listed.rankingComplete};
 }
