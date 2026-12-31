@@ -1,5 +1,6 @@
 import type { SqlDb } from './db';
 import { listEvents } from './queries';
+import { verifiedStories,isVerifiedDuplicate } from './verified';
 import { SOURCES, CATEGORY_LABELS } from '../shared/sources';
 import { photos } from '../shared/photos';
 import { coverageState } from '../shared/coverage';
@@ -31,7 +32,7 @@ function photoKey(title:string,category:string,region:string):string{
 }
 export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,monitorRoundMinutes=55):Promise<Edition>{
  const [listed,polls,last]=await Promise.all([
-   listEvents(db,{limit:50},now),
+   listEvents(db,{limit:50,windowDays:14},now),
    db.all<Poll>('SELECT id,last_fetch_at,last_success_at,last_error,last_items,last_status FROM sources'),
    db.first<{finished_at:string;status:string}>('SELECT finished_at,status FROM ingestion_runs WHERE finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 1'),
  ]);
@@ -43,12 +44,12 @@ export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,mo
      status:!p?.last_fetch_at?'pending':p.last_error?'error':'ok',method:s.feedKind,fetched:p?.last_items??0,inserted:0,failures:0,error:p?.last_error??'',interval:monitorRoundMinutes};
  });
  const historic=historicalEdition();
- if(!listed.events.length)return {...historic,channels,lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
+
  const ids=listed.events.map(e=>e.id),slots=ids.map(()=>'?').join(',');
- const [news,details]=await Promise.all([
+ const [news,details]=ids.length?await Promise.all([
   db.all<News>(`SELECT a.id,a.event_id,a.source_id,a.title,a.url,a.published_at,a.fetched_at,s.name,s.type FROM articles a JOIN sources s ON a.source_id=s.id WHERE a.event_id IN (${slots}) ORDER BY a.published_at ASC,a.id ASC`,ids),
   db.all<{id:string;summary_article_ids:string}>(`SELECT id,summary_article_ids FROM events WHERE id IN (${slots})`,ids),
- ]);
+ ]):[[],[]] as [News[],{id:string;summary_article_ids:string}[]];
  const groups=new Map<string,News[]>();
  for(const a of news){const g=groups.get(a.event_id)??[];g.push(a);groups.set(a.event_id,g);}
  const summaries=new Map(details.map(d=>[d.id,d.summary_article_ids]));
@@ -72,6 +73,12 @@ export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,mo
    articles,media:[...new Set([...expected.map(s=>s.name),...extras.map(a=>a.name)])],cut,origin:'RadarChile',...photos[image],
    score:Math.round(e.scores.score),updated:e.lastArticleAt,count:new Set(articles.filter(a=>!a.official).map(a=>a.source)).size,automatic:true,coverage});
  }
- if(!stories.length)return {...historic,channels,lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
- return {stories:[...stories,...historic.stories],cover:stories.slice(0,5).map(e=>e.id),cut,commit:archive.commit,total:archive.total,channels,direct:true,lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
+ const verified=verifiedStories(now,stories);
+ const current=[...stories.filter(s=>!isVerifiedDuplicate(s)),...verified].filter(s=>Date.parse(s.updated)>=now.getTime()-7*86400000);
+ const recent=current.filter(s=>Date.parse(s.updated)>=now.getTime()-72*3600000);
+ const ranking=(list:Story[])=>[...list].sort((a,b)=>b.score-a.score||Date.parse(b.updated)-Date.parse(a.updated)||b.count-a.count);
+ const ordered=[...ranking(recent),...ranking(current.filter(s=>!recent.includes(s)))];
+ const archived=[...stories.filter(s=>!isVerifiedDuplicate(s)&&!current.includes(s)),...verified.filter(s=>!current.includes(s)),...historic.stories];
+ const cover=[...ordered,...archived].slice(0,5).map(s=>s.id);
+ return {stories:[...ordered,...archived],cover,cut:ordered.length?last?.finished_at??verified[0].cut:historic.cut,commit:archive.commit,total:archive.total,channels,direct:ordered.some(s=>s.automatic),lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
 }

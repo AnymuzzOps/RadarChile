@@ -55,11 +55,11 @@ function App({ data: initial }: { data: Edition }) {
   const [id, select] = useState(currentId() || cover[0].id)
   const story = data.stories.find((s) => s.id === id) || cover[0]
   const idx = cover.indexOf(story)
-  const isArchive = Boolean(window.radarArchive) || story.origin === 'Kimün'
+  const isArchive = Boolean(window.radarArchive) || story.origin === 'Kimün' || Date.parse(story.updated)<Date.now()-7*86400000
   const checked = data.channels.map((c) => c.checked).filter((at): at is string => !!at && Number.isFinite(Date.parse(at))).sort()
   const latestCheck = checked.at(-1)
   const recentSources = data.channels.filter((c) => c.success && Date.parse(c.success) >= Date.now() - 3600000 && ['ok', 'unchanged'].includes(c.status)).length
-  const monitorText = window.radarArchive ? 'Monitoreo en vivo no conectado' : data.monitorEnabled===false ? 'Monitor automático desactivado' : !latestCheck ? 'Monitor sin consultas verificadas' : recentSources === 0 ? 'Sin fuentes consultadas con éxito en la última hora' : recentSources + ' de ' + data.channels.length + ' fuentes con éxito en la última hora' + (data.lastIngestStatus ? ' · Última ingesta: '+data.lastIngestStatus : '')
+  const monitorText = window.radarArchive ? 'Monitoreo en vivo no conectado' : data.monitorEnabled===false ? 'Esperando actualización automática' : !latestCheck ? 'Monitor sin consultas verificadas' : recentSources === 0 ? 'Sin fuentes consultadas con éxito en la última hora' : recentSources + ' de ' + data.channels.length + ' fuentes con éxito en la última hora' + (data.lastIngestStatus ? ' · Última ingesta: '+data.lastIngestStatus : '')
 
   const [panel, setPanel] = useState<Panel | null>(null)
   const [query, setQuery] = useState('')
@@ -219,13 +219,13 @@ function App({ data: initial }: { data: Edition }) {
           <div className="wrap heroInner">
             <div className="mission">
               <span className="missionLabel">OBSERVATORIO DE MEDIOS · CHILE</span>
-              <h1>¿Qué medios no registran cobertura de las noticias importantes?</h1>
-              <p>RadarChile compara las noticias detectadas en los medios chilenos. Descubre quiénes informaron sobre cada acontecimiento y en cuáles no se encontraron publicaciones.</p>
+              <h1>Las 5 noticias clave de Chile</h1>
+              <p>Qué pasó, quién lo cubrió y cuándo.</p>
               <div className="monitorStatus" role="status">
-                <span className={isArchive ? 'archiveBadge' : 'editionBadge'}>{isArchive ? 'Edición histórica' : 'Edición directa'} · corte {stamp(story.cut)}</span>
+                <span className={isArchive ? 'archiveBadge' : 'editionBadge'}>{isArchive ? 'Edición histórica' : story.automatic ? 'Edición directa' : 'Muestra verificada'} · corte {stamp(story.cut)}</span>
                 <span>{monitorText}{latestCheck && !window.radarArchive ? ' · Última consulta: ' + stamp(latestCheck) : ''}</span>
               </div>
-              <small className="missionCaveat">Sin detección no equivale a una ausencia de cobertura comprobada.</small>
+              <small className="missionCaveat">La muestra no representa toda la prensa.</small>
             </div>
             <div className="lead">
               <div key={story.id} className="intro">
@@ -249,7 +249,7 @@ function App({ data: initial }: { data: Edition }) {
                       : story.automatic
                         ? 'Automático'
                         : 'Actualizado'}{' '}
-                    · {stamp(story.updated)}
+                    · {story.origin === 'Muestra verificada' ? new Intl.DateTimeFormat('es-CL',{dateStyle:'medium',timeZone:'America/Santiago'}).format(new Date(story.updated)) : stamp(story.updated)}
                   </span>
                   <button onClick={() => open('Fuentes')}>
                     <Newspaper />
@@ -332,7 +332,7 @@ function App({ data: initial }: { data: Edition }) {
                     onClick={() => choose(s)}
                   >
                     <img src={asset('/' + s.image + '.webp')} alt="" />
-                    <span>{two(i + 1)}</span>
+                    <span>{two(i + 1)} <small className="thumbScore">{s.score}/100</small></span>
                     <strong>{s.short}</strong>
                   </button>
                 ))}

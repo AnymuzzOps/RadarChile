@@ -1,0 +1,29 @@
+/** Full ingestion on a GitHub runner, not in the Free Worker CPU budget. */
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { normalizeParams, type SqlDb } from '../src/worker/db';
+import { runIngest } from '../src/worker/ingest';
+import { getEdition } from '../src/worker/edition';
+import { ANALYSIS_WINDOW_DAYS } from '../src/shared/sources';
+
+async function main(){
+ mkdirSync('.radar-state',{recursive:true});
+ const sql=new DatabaseSync('.radar-state/observations.sqlite');
+ try {
+   sql.exec(readFileSync('migrations/0001_init.sql','utf8'));
+   const db:SqlDb={
+     async all<T>(q:string,p:unknown[]=[]){return sql.prepare(q).all(...normalizeParams(p)) as T[];},
+     async first<T>(q:string,p:unknown[]=[]){return (sql.prepare(q).get(...normalizeParams(p))??null) as T|null;},
+     async run(q:string,p:unknown[]=[]){return {changes:Number(sql.prepare(q).run(...normalizeParams(p)).changes)};}
+   };
+   const now=new Date();
+   const outcome=await runIngest({db,trigger:'local',full:true,now,maxAgeDays:ANALYSIS_WINDOW_DAYS,hydrationBudget:250,sitemapHydrationLimit:18,rssHydrationLimit:3,fetchConcurrency:4,onProgress:console.log});
+   if(outcome.run.sourcesOk===0)throw Error('No hubo consultas exitosas: se conserva la edición anterior.');
+   const edition=await getEdition(db,now,true,60);
+   if(!edition.stories.some(s=>s.automatic||s.articles.some(a=>a.observed)))throw Error('Sin acontecimientos automáticos: se conserva la edición anterior.');
+   if(edition.cover.length!==5)throw Error('Portada incompleta.');
+   writeFileSync('.radar-state/edition.json',JSON.stringify(edition));
+   console.log(`Edición generada: ${outcome.run.sourcesOk} fuentes consultadas, ${outcome.run.itemsNew} publicaciones nuevas.`);
+ }finally{sql.close();}
+}
+main().catch(e=>{console.error(e instanceof Error?e.message:e);process.exitCode=1;});

@@ -389,24 +389,9 @@ export async function getOverview(db: SqlDb, now = new Date()): Promise<Overview
     ),
   ]);
 
-  // Hero: 5 acontecimientos más relevantes de las últimas 72 horas, priorizando que tengan fotografía.
-  const recent = ranked.filter((e) => new Date(e.lastArticleAt).getTime() >= now.getTime() - 72 * 3600 * 1000);
-  const hero: EventSummary[] = [];
-  for (const event of recent) {
-    if (hero.length >= 5) break;
-    if (event.imageUrl && !hero.some((h) => h.id === event.id)) hero.push(event);
-  }
-  for (const event of recent) {
-    if (hero.length >= 5) break;
-    if (!hero.some((h) => h.id === event.id)) hero.push(event);
-  }
-  if (hero.length < 5) {
-    for (const event of ranked) {
-      if (hero.length >= 5) break;
-      if (!hero.some((h) => h.id === event.id)) hero.push(event);
-    }
-  }
-  hero.sort((a, b) => b.scores.score - a.scores.score);
+  // Portada: relevancia primero, noticias recientes antes que el archivo; una foto no altera el ranking.
+  const recent = ranked.filter(e => Date.parse(e.lastArticleAt) >= now.getTime()-72*3600000);
+  const hero = [...recent,...ranked.filter(e=>!recent.includes(e))].slice(0,5);
 
   const latestArticles = latestRows.map(mapArticle);
   // Prioriza notas con imagen para la portada, sin alterar el orden cronológico.
