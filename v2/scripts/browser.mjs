@@ -33,6 +33,17 @@ try {
   await chart.waitFor();
   await chart.locator('.curvePath').waitFor();
   assert.equal(await chart.locator('.curveImportanceLine').count(),1);
+  // Only days with press evidence get shaded, a solid dot and a daily marker.
+  assert.equal(await chart.locator('.curveActiveBand[data-day="2026-11-25"]').count(),0);
+  assert.equal(await chart.locator('.curveActiveBand[data-day="2026-11-26"]').count(),1);
+  assert.equal(await chart.locator('.coverageStripNews[data-day="2026-11-25"]').count(),0);
+  assert.equal(await chart.locator('.coverageStripNews[data-day="2026-11-26"]').count(),1);
+  assert.equal(await chart.locator('.curveActiveBand').count(),await chart.locator('.coverageStripNews').count());
+  assert.ok((await chart.locator('.curveFill').getAttribute('clip-path')).startsWith('url(#coverage-active-'));
+  await chart.locator('.coverageDateChip[data-day="2026-11-26"]').click();
+  assert.equal(await chart.locator('.coverageDateChip[data-day="2026-11-26"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await chart.locator('input[type=date]').inputValue(),'2026-11-26');
+  if(width===390||width===1440)await chart.screenshot({path:`/tmp/fusion-curve-active-${width}.png`});
   await chart.getByRole('button',{name:'Medios',exact:true}).click();
   assert.ok(await chart.locator('.coverageDay').count()>=36,'Missing dates in full timeline');
   await chart.locator('.coverageStartCard').click();
@@ -43,6 +54,14 @@ try {
   await chart.locator('.coveragePeakCard').click();
   assert.equal(await chart.locator('.coverageDay.isPeak.isActive').count(),1);
   if(width===390||width===1440)await chart.screenshot({path:`/tmp/fusion-coverage-${width}.png`});
+  // Grouped historical curves still show actual publication days in the daily strip.
+  await p.goto('http://localhost:8791/?caso=actual-kimun');
+  await p.getByRole('button',{name:'Ver cobertura'}).click();
+  await p.locator('.coverageChart .coverageDayStrip').waitFor();
+  assert.equal(await p.locator('.coverageStripNews[data-day="2023-06-27"]').count(),1);
+  assert.equal(await p.locator('.coverageStripNews[data-day="2023-06-28"]').count(),0);
+  assert.equal(await p.locator('.coverageStripNews[data-day="2026-12-30"]').count(),1);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Historical date strip overflows '+width);
   // Ranking and observatory consume the exact same edition as the homepage.
   const api=await p.request.get('http://localhost:8791/api/edition');const ed=await api.json();
   await p.goto('http://localhost:8791/ranking');
