@@ -42,6 +42,9 @@ try {
   // Long case: the documented day (before first press coverage) must be visible
   // at every viewport, and the full series must not overflow internally.
   await p.goto('http://localhost:8791/?caso=actual-los-bronces');
+  await p.locator('.heroMiniGraph g[data-day="2026-11-26"]').hover();
+  await p.locator('.heroMiniTooltip').waitFor();
+  assert.match(await p.locator('.heroMiniTooltip').innerText(),/T13/i);
   await p.getByRole('button',{name:'Ver cobertura'}).click();
   const chart=p.locator('.coverageChart');
   await chart.waitFor();
