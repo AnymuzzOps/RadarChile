@@ -6,7 +6,7 @@ Plataforma de monitoreo de medios en Chile con React, TypeScript, Workers y D1. 
 
 - El monitor principal está configurado con seis medios y cuatro organismos. En este entorno de desarrollo las diez conexiones directas fueron bloqueadas. El estado «Inaccesible» describe el resultado desde este equipo. No indica que los sitios estén caídos. Faltan la validación desde la red de producción y la revisión de permisos por dominio.
 - Mientras no existan fichas del monitor publicadas, la portada muestra el archivo del 19 al 21 de diciembre de 2026. Kimün no participa en los trabajos periódicos. El archivo tiene 7 sucesos seleccionados, 25 notas únicas y una muestra de 20 medios. Su alcance es histórico. Los enlaces individuales no se pudieron comprobar en vivo.
-- El plan de costos y las limitaciones se detallan en [VIABILIDAD.md](VIABILIDAD.md). El despliegue de prueba se hizo con D1 y Workers locales. No hay un dominio público, cuenta remota configurada ni servicios pagados.
+- El plan de costos y las limitaciones se detallan en [VIABILIDAD.md](VIABILIDAD.md). El despliegue de prueba se hizo con D1 y Workers locales. Hay una vista histórica pública en GitHub Pages; el servicio automático remoto no está configurado ni activado. No se usan servicios pagados.
 - Las imágenes son fotografías de contexto con licencia documentada. La portada de Los Bronces usa una fotografía de Torres del Paine rotulada como referencial. No es una foto de la mina. Ver [créditos](FOTOGRAFIAS.md).
 
 ## Vista pública (GitHub Pages)
@@ -89,3 +89,7 @@ npm run test:browser
 ```
 
 Las pruebas de navegador requieren Chromium. Definir CHROME si no se encuentra en /usr/bin/chromium. El panel usa una base efímera y el puerto 3417. test:browser usa una aplicación ya iniciada en http://localhost:3000 y admite otra URL tras `--`. test:wordpress requiere acceso al [espejo público de la API de ChileCompra](https://github.com/SergioMolinaM/radar-chilecompra-datos/tree/14c532511b0d96b85a8abbd7b43ae111805316d3). La captura se procesa en memoria y no se incorpora a la portada. Las pruebas unitarias de red usan respuestas controladas. Los pasos de despliegue se encuentran en [CLOUDFLARE.md](CLOUDFLARE.md).
+
+## Diagnóstico de fuentes
+
+El flujo `Diagnóstico de fuentes actuales de RadarChile` comprueba el acceso a los canales configurados en el motor, respeta robots.txt y usa SQLite en memoria. Sus resultados describen el entorno GitHub Actions; no publican noticias ni habilitan el monitor continuo. Para ello se requiere el Worker, D1 y sus tareas programadas. La portada identifica explícitamente si presenta archivo histórico o edición directa, y la hora de última consulta cuando existe.

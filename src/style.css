@@ -315,7 +315,7 @@ nav .current:after,
   background: #ffffff59;
   margin-right: 10px;
 }
-h1 {
+.storyTitle {
   font-size: clamp(50px, min(5.3vw, 8.6svh), 98px);
   font-weight: 800;
   line-height: 1.065;
@@ -820,7 +820,7 @@ dialog .link {
   .thumbnail {
     padding: 12px 15px;
   }
-  h1 {
+  .storyTitle {
     font-size: clamp(48px, 8.5svh, 68px);
   }
 }
@@ -869,7 +869,7 @@ dialog .link {
       linear-gradient(0deg, var(--back) 1%, #060c12de 22%, #060d1340 62%, #060c1280),
       linear-gradient(90deg, #040b12c9, transparent);
   }
-  h1 {
+  .storyTitle {
     font-size: clamp(46px, 6.6vw, 64px);
   }
   .summary {
@@ -979,7 +979,7 @@ dialog .link {
   .metadata button:before {
     margin-right: 5px;
   }
-  h1 {
+  .storyTitle {
     font-size: clamp(36px, 9.35vw, 50px);
     max-width: 13em;
     line-height: 1.08;
@@ -1266,7 +1266,7 @@ dialog .link {
   .metadata {
     margin: 14px 0 18px;
   }
-  h1 {
+  .storyTitle {
     margin: 12px 0;
     font-size: 35px;
   }
@@ -1281,7 +1281,7 @@ dialog .link {
   }
 }
 @media (max-width: 740px) {
-  h1 {
+  .storyTitle {
     text-wrap: balance;
   }
 }
@@ -1508,4 +1508,27 @@ button:disabled {
 .editor .dashTitle select {
   max-width: 220px;
   margin: 0;
+}
+
+/* La misión permanece visible aunque cambie el suceso de la portada. */
+.mission{position:relative;padding:clamp(14px,2.4svh,28px) 0 16px;max-width:850px;min-width:0}
+.missionLabel{display:block;color:var(--accent);font-weight:750;font-size:11px;letter-spacing:1.6px;margin-bottom:8px}
+.mission h1{font:800 clamp(28px,3.2vw,50px)/1.09 var(--font);letter-spacing:-.038em;margin:0;max-width:24ch;text-wrap:balance}
+.mission p{font-size:clamp(14px,1.2vw,17px);line-height:1.45;color:#e4e9ec;margin:8px 0 10px;max-width:66ch}
+.missionCaveat{display:block;font-size:12px;color:#c6cfd4;margin-top:6px;line-height:1.4}
+.monitorStatus{display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;font-size:12px;line-height:1.35;color:#d4dce1}
+.monitorStatus .archiveBadge,.monitorStatus .editionBadge{display:inline-block;border-radius:6px;padding:5px 8px;background:#372c1e;color:#ffc98f;border:1px solid #ffc98f4a;font-weight:700}
+.monitorStatus .editionBadge{background:#17352d;color:#9fe8cf;border-color:#9fe8cf4a}
+.lead{padding:clamp(12px,2.4svh,32px) 0 clamp(24px,3svh,40px)}
+.storyTitle{color:#fff;font-size:clamp(32px,min(4.5vw,6.4svh),72px);margin:12px 0;text-wrap:balance}
+@media(max-width:740px){
+  .mission{padding:20px 0 12px}
+  .missionLabel{font-size:10px;letter-spacing:1px}
+  .mission h1{font-size:clamp(26px,6.9vw,38px);max-width:100%}
+  .mission p{font-size:14px;line-height:1.4;margin:7px 0 8px}
+  .missionCaveat{font-size:11px}
+  .monitorStatus{font-size:11px}
+  .lead{padding:12px 0 22px;justify-content:end}
+  .storyTitle{font-size:clamp(29px,7.8vw,40px);line-height:1.1;margin:10px 0;max-width:100%}
+  .shade{background:linear-gradient(180deg,#07131ce0 0%,#07131c8c 30%,#060c12e6 78%,var(--back))}
 }

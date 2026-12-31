@@ -56,6 +56,11 @@ function App({ data: initial }: { data: Edition }) {
   const [id, select] = useState(currentId() || cover[0].id)
   const story = data.stories.find((s) => s.id === id) || cover[0]
   const idx = cover.indexOf(story)
+  const isArchive = Boolean(window.radarArchive) || cover.every((s) => s.origin === 'Kimün')
+  const checked = data.channels.map((c) => c.checked).filter((at): at is string => !!at && Number.isFinite(Date.parse(at))).sort()
+  const latestCheck = checked.at(-1)
+  const recentSources = data.channels.filter((c) => c.success && Date.parse(c.success) >= Date.now() - 3600000 && ['ok', 'unchanged'].includes(c.status)).length
+  const monitorText = window.radarArchive ? 'Monitoreo en vivo no conectado' : !latestCheck ? 'Monitor sin consultas verificadas' : recentSources === 0 ? 'Sin fuentes consultadas con éxito en la última hora' : recentSources + ' de ' + data.channels.length + ' fuentes con éxito en la última hora'
 
   const [panel, setPanel] = useState<Panel | null>(null)
   const [query, setQuery] = useState('')
@@ -213,6 +218,16 @@ function App({ data: initial }: { data: Edition }) {
           />
           <div className="shade" />
           <div className="wrap heroInner">
+            <div className="mission">
+              <span className="missionLabel">OBSERVATORIO DE MEDIOS · CHILE</span>
+              <h1>¿Qué medios no registran cobertura de las noticias importantes?</h1>
+              <p>RadarChile compara las noticias detectadas en los medios chilenos. Descubre quiénes informaron sobre cada acontecimiento y en cuáles no se encontraron publicaciones.</p>
+              <div className="monitorStatus" role="status">
+                <span className={isArchive ? 'archiveBadge' : 'editionBadge'}>{isArchive ? 'Edición histórica' : 'Edición directa'} · corte {stamp(data.cut)}</span>
+                <span>{monitorText}{latestCheck && !window.radarArchive ? ' · Última consulta: ' + stamp(latestCheck) : ''}</span>
+              </div>
+              <small className="missionCaveat">Sin detección no equivale a una ausencia de cobertura comprobada.</small>
+            </div>
             <div className="lead">
               <div key={story.id} className="intro">
                 <div className="eyebrow">
@@ -225,7 +240,7 @@ function App({ data: initial }: { data: Edition }) {
                     {story.region}
                   </span>
                 </div>
-                <h1>{story.title}</h1>
+                <h2 className="storyTitle">{story.title}</h2>
                 <p className="summary">{story.summary}</p>
                 <div className="metadata">
                   <span>

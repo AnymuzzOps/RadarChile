@@ -1,0 +1,28 @@
+name: Diagnóstico de fuentes actuales de RadarChile
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/diagnose-sources.ts", "api/feeds.ts", "api/monitor.ts", ".github/workflows/diagnostico-fuentes.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Verificar estado de la vista pública
+        run: |
+          curl -fsS https://anymuzzops.github.io/RadarChile/ -o /tmp/radar-public.html
+          grep -q 'window.radarArchive=' /tmp/radar-public.html
+          curl -sS -o /tmp/radar-api.html -w 'API en GitHub Pages: HTTP %{http_code}\n' https://anymuzzops.github.io/RadarChile/api/edition
+      - name: Comprobar canales con el monitor real sin publicar datos
+        run: node --use-env-proxy --experimental-strip-types scripts/diagnose-sources.ts
