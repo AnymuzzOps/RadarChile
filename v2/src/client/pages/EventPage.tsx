@@ -232,7 +232,7 @@ export default function EventPage() {
                 </div>
               </div>
               <CoverageInsight id={event.id} articles={event.articles.map(a=>({source:a.sourceName,date:a.publishedAt,link:a.url,official:a.sourceType==='oficial'}))} />
-              <CoverageByDate priority={event.scores.score} articles={event.articles.map(a=>({source:a.sourceName,date:a.publishedAt,link:a.url,official:a.sourceType==='oficial'}))} />
+              <CoverageByDate id={event.id} priority={event.scores.score} articles={event.articles.map(a=>({source:a.sourceName,date:a.publishedAt,link:a.url,official:a.sourceType==='oficial'}))} />
               <details><summary>Ver evolución acumulada</summary><CoverageSeriesChart series={event.series} /></details>
             </section>
 

@@ -362,7 +362,7 @@ export function Dashboard(props: Props) {
           </p>
           {section === 1 ? (
             <>
-              <CoverageByDate articles={s.articles} archive={s.origin==='Kimün'} priority={s.score} />
+              <CoverageByDate id={s.id} articles={s.articles} archive={s.origin==='Kimün'} priority={s.score} />
               <details className="coverageTableDetails"><summary>Ver detalle por medio y enlaces</summary><Observatory s={s} data={data} /></details>
               {data.channels.length>0 && <details className="health-accordion"><summary>Estado de las {data.channels.length} fuentes monitoreadas</summary><HealthPanel channels={data.channels} monitorEnabled={data.monitorEnabled} monitorRoundMinutes={data.monitorRoundMinutes} lastIngestAt={data.lastIngestAt} /></details>}
             </>
