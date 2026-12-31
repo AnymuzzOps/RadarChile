@@ -92,6 +92,16 @@ try {
   await p.goto('http://localhost:8791/ranking');
   await p.getByRole('heading',{name:'Ranking completo',exact:true}).waitFor();
   assert.equal(await p.locator('.editionRankRow').first().getAttribute('data-story-id'),ed.cover[0]);
+  if(ed.stories.some(s=>s.publicInterest)){
+    const impact=p.getByRole('group',{name:'Enfoque de impacto ciudadano'});await impact.waitFor();
+    assert.equal(await impact.getByRole('button',{name:/Impacto directo/}).getAttribute('aria-pressed'),'true');
+    await impact.getByRole('button',{name:/Contexto/}).click();
+    assert.equal(await impact.getByRole('button',{name:/Contexto/}).getAttribute('aria-pressed'),'true');
+    const contextIds=await p.locator('.editionRankRow').evaluateAll(es=>es.map(e=>e.getAttribute('data-story-id')));
+    assert.ok(contextIds.every(id=>ed.stories.find(s=>s.id===id)?.publicInterest?.level==='context'));
+    await impact.getByRole('button',{name:/Impacto directo/}).click();
+    await p.locator('.editionRankRow').first().waitFor();
+  }
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Ranking overflow '+width);
   await p.locator('.editionRankRow').first().locator('.editionRankAction').click();
   await p.waitForURL(/\?caso=.*vista=cobertura/);

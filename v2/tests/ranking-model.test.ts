@@ -21,3 +21,12 @@ test('unknown sources never become undetected or low-coverage claims',()=>{
  assert.equal(x?.unknown,1);assert.equal(x?.adequate,false);
  assert.equal(filterRanking(edition,{...filters,undercovered:true}).length,0);
 });
+
+test('impact filter separates direct effects in Chile from relevant context, keeps legacy editions usable',()=>{
+ const direct={...a,publicInterest:{level:'direct' as const,area:'ambiente',reason:'Impacto en la población'}},context={...b,publicInterest:{level:'context' as const,area:'política',reason:'Contexto'}};
+ const data={...edition,stories:[direct,context,archived],cover:['a','b']};
+ assert.deepEqual(filterRanking(data,{...filters,impact:'direct'}).map(r=>r.story.id),['a']);
+ assert.deepEqual(filterRanking(data,{...filters,impact:'context'}).map(r=>r.story.id),['b']);
+ assert.deepEqual(filterRanking(data,{...filters,impact:'all'}).map(r=>r.story.id),['a','b']);
+ assert.deepEqual(filterRanking(edition,{...filters,impact:'direct'}).map(r=>r.story.id),['a','b','c']);
+});

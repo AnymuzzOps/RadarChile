@@ -1,6 +1,7 @@
 import type { Edition, Story } from './edition.ts';
+import {mediaAudit} from './media-audit.ts';
 export type RankSort='relevance'|'recent'|'articles'|'coverage'|'urgency'|'severity';
-export interface RankFilters{q:string;category:string;region:string;period:'3'|'7'|'all';sort:RankSort;undercovered:boolean}
+export interface RankFilters{q:string;category:string;region:string;period:'3'|'7'|'all';sort:RankSort;undercovered:boolean;impact?:'direct'|'context'|'all'}
 export const rankFold=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-CL');
 export function editionTime(data:Edition):number{
  const d=Date.parse(data.lastIngestAt??data.cut);
@@ -24,17 +25,22 @@ export function editionRanking(data:Edition):{story:Story;rank:number}[]{
 }
 export function filterRanking(data:Edition,f:RankFilters){
  const cut=editionTime(data);
+ const classified=data.stories.some(s=>!!s.publicInterest);
+ const audits=new Map<string,ReturnType<typeof mediaAudit>>();
+ const auditFor=(s:Story)=>{if(!data.channels?.length)return null;if(!audits.has(s.id))audits.set(s.id,mediaAudit(s,data));return audits.get(s.id)!;};
+ const rateFor=(s:Story)=>{const audit=auditFor(s);if(!audit?.reviewReady)return Infinity;const comparable=audit.rows.filter(r=>r.channel&&(r.state==='early'||r.state==='later'||r.state==='review'));return comparable.length?comparable.filter(r=>r.state==='early'||r.state==='later').length/comparable.length:Infinity;};
  const rows=editionRanking(data).filter(({story:s})=>{
    if(f.period!=='all'&&!isRecentStory(s,cut,Number(f.period)))return false;
+   if(classified&&f.impact&&f.impact!=='all'&&s.publicInterest?.level!==f.impact)return false;
    if(f.category&&s.category!==f.category)return false;
    if(f.region&&s.region!==f.region)return false;
    if(f.q&&!rankFold([s.title,s.summary,s.category,s.region,...s.articles.map(a=>a.source)].join(' ')).includes(rankFold(f.q.trim())))return false;
-   if(f.undercovered){const c=auditedCoverage(s);if(!c||!c.adequate||c.rate===null||!((s.score>=55&&c.rate<=.25)||(s.score>=65&&c.rate<=.34)))return false;}
+   if(f.undercovered){const a=auditFor(s);if(!a?.reviewReady||a.counts.review===0)return false;}
    return true;
  });
  if(f.sort==='recent')rows.sort((a,b)=>Date.parse(b.story.updated)-Date.parse(a.story.updated)||a.rank-b.rank);
  if(f.sort==='articles')rows.sort((a,b)=>b.story.count-a.story.count||b.story.articles.length-a.story.articles.length||a.rank-b.rank);
- if(f.sort==='coverage')rows.sort((a,b)=>(auditedCoverage(a.story)?.rate??Infinity)-(auditedCoverage(b.story)?.rate??Infinity)||a.rank-b.rank);
+ if(f.sort==='coverage')rows.sort((a,b)=>rateFor(a.story)-rateFor(b.story)||a.rank-b.rank);
  if(f.sort==='urgency'||f.sort==='severity'){
    const i=f.sort==='urgency'?1:0;
    const score=(s:Story)=>(s.scores[i]??0)*(s.origin==='Kimün'?25:1);
