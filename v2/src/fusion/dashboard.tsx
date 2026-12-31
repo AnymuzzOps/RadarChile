@@ -1,3 +1,4 @@
+import { CoverageInsight } from '../client/components/CoverageInsight'
 import { CoverageByDate } from '../client/components/CoverageByDate'
 import { HealthPanel } from './health'
 import { mark } from './availability'
@@ -318,6 +319,7 @@ export function Dashboard(props: Props) {
       {section !== 3 ? (
         <>
           <h3>{s.title}</h3>
+          <CoverageInsight id={s.id} articles={s.articles} archive={s.origin==='Kimün'} />
           <p>
             {s.origin === 'Kimün'
               ? 'Muestra histórica de Kimün. No se conocen las horas de detección ni de consulta originales.'

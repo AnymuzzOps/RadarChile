@@ -12,6 +12,8 @@ try {
   assert.equal(await p.locator(".thumbnail").count(),5);
   await p.getByRole("button",{name:"Ver cobertura"}).click();
   await p.getByRole("heading",{name:"Observatorio de medios"}).waitFor();
+  await p.getByRole("heading",{name:"Comentario RadarChile"}).waitFor();
+  await p.getByText("Inicio del acontecimiento",{exact:true}).waitFor();
   await p.getByRole("heading",{name:"¿Qué medios dieron más cobertura?"}).waitFor();
   await p.getByRole("button",{name:"% del día"}).click();
   assert.equal(await p.getByRole("button",{name:"% del día"}).getAttribute("aria-pressed"),"true");

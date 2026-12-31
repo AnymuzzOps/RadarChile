@@ -18,11 +18,13 @@
       "migrations_dir": "migrations"
     }
   ],
+  "ai": { "binding": "AI" },
   "triggers": {
     "crons": ["*/5 * * * *"]
   },
   "vars": {
     "AI_SUMMARY": "false",
+    "AI_COMMENTARY": "true",
     "INGEST_ENABLED": "false",
     "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
     "INGEST_SHARD_SIZE": "4",

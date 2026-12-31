@@ -259,6 +259,70 @@
         "title": "Ministerio confirma fondo financiado por la empresa",
         "link": "https://www.minmineria.gob.cl/?noticia=tras-exigencias-del-gobierno-anglo-american-dispone-fondo-de-us100-millones-para-afectados-por-emergencia-de-los-bronces",
         "official": true
+      },
+      {
+        "source": "T13",
+        "date": "2026-11-26T15:00:00Z",
+        "dateOnly": true,
+        "title": "T13 informa incidente en Los Bronces y paralización de plantas",
+        "link": "https://www.t13.cl/videos/nacional/aguas-andinas-suspende-suministro-de-agua-en-comunas-de-santiago-por-incidente-en-mina-los-bronces",
+        "official": false
+      },
+      {
+        "source": "Reuters",
+        "date": "2026-12-02T15:00:00Z",
+        "dateOnly": true,
+        "title": "Regulador ordena reducir vertimientos de la faena",
+        "link": "https://www.reuters.com/legal/litigation/chile-regulator-orders-anglo-american-curb-los-bronces-discharges-summons-2026-12-02/",
+        "official": false
+      },
+      {
+        "source": "La Tercera",
+        "date": "2026-12-02T15:00:00Z",
+        "dateOnly": true,
+        "title": "SMA dispone medidas urgentes y cita a ejecutivos",
+        "link": "https://www.latercera.com/nacional/noticia/sma-ordena-a-anglo-american-reducir-descargas-de-los-bronces-al-rio-san-francisco-y-cita-a-tres-ejecutivos/",
+        "official": false
+      },
+      {
+        "source": "Cooperativa",
+        "date": "2026-12-02T15:00:00Z",
+        "dateOnly": true,
+        "title": "SMA ordena reducir descargas al afluente del Mapocho",
+        "link": "https://www.cooperativa.cl/noticias/pais/servicios-basicos/agua/sma-ordeno-medidas-urgentes-a-anglo-american-por-descargas/2026-12-02/190230.html",
+        "official": false
+      },
+      {
+        "source": "The Clinic",
+        "date": "2026-12-02T15:00:00Z",
+        "dateOnly": true,
+        "title": "Minera reconoce contingencia y anuncia medidas",
+        "link": "https://www.theclinic.cl/2026/12/02/minera-los-bronces-admite-contingencia-por-agua-potable-y-asegura-que-esta-trabajando-con-la-maxima-prioridad",
+        "official": false
+      },
+      {
+        "source": "SMA",
+        "date": "2026-12-02T15:00:00Z",
+        "dateOnly": true,
+        "title": "Fiscalizador comunica medidas por descargas de Los Bronces",
+        "link": "https://portal.sma.gob.cl/index.php/sma-dicta-medidas-urgentes-a-anglo-american-por-contingencia-en-los-bronces-y-cita-a-declarar-a-representantes-de-la-empresa/",
+        "official": true
+      },
+      {
+        "source": "Emol",
+        "date": "2026-12-07T15:00:00Z",
+        "dateOnly": true,
+        "title": "SMA informa nuevas medidas ante contingencia de la mina",
+        "link": "https://www.emol.com/noticias/Economia/2026/12/07/1219365/sma-medidas-anglo-american.html",
+        "official": false
+      },
+      {
+        "source": "Emol",
+        "date": "2026-12-15T15:00:00Z",
+        "dateOnly": true,
+        "title": "Emol repasa antecedentes de la crisis del Mapocho",
+        "link": "https://www.emol.com/noticias/Nacional/2026/12/15/1219940/los-bronces-contaminacion-mapocho.html",
+        "official": false
       }
     ]
   },
