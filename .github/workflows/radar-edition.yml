@@ -1,0 +1,81 @@
+name: Radar Chile · Actualizar noticias
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: radar-edition-data
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: v2/.radar-state/observations.sqlite
+          key: radar-observations-v1-${{ github.run_id }}
+          restore-keys: radar-observations-v1-
+      - run: npx --no-install tsx scripts/publish-edition.ts
+      - uses: actions/cache/save@v4
+        with:
+          path: v2/.radar-state/observations.sqlite
+          key: radar-observations-v1-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-edition
+          path: v2/.radar-state/edition.json
+          include-hidden-files: true
+          retention-days: 1
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-edition
+          path: /tmp/radar-edition
+      - name: Publicar únicamente datos de la edición
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os,json,base64,subprocess,pathlib
+          repo=os.environ['GITHUB_REPOSITORY']
+          raw=pathlib.Path('/tmp/radar-edition/edition.json').read_bytes()
+          edition=json.loads(raw)
+          assert len(edition['cover'])==5 and len(raw)<=4000000
+          def gh(*args):
+              return subprocess.run(['gh','api',*args],text=True,capture_output=True)
+          branch=gh(f'repos/{repo}/git/ref/heads/radar-data')
+          if branch.returncode:
+              if '404' not in branch.stderr: raise RuntimeError(branch.stderr)
+              created=gh(f'repos/{repo}/git/refs','-f','ref=refs/heads/radar-data','-f','sha='+os.environ['GITHUB_SHA'])
+              if created.returncode: raise RuntimeError(created.stderr)
+          endpoint=f'repos/{repo}/contents/v2-edition.json'
+          current=gh(endpoint+'?ref=radar-data')
+          payload={'message':'Actualizar edición pública Radar Chile','branch':'radar-data','content':base64.b64encode(raw).decode()}
+          if not current.returncode: payload['sha']=json.loads(current.stdout)['sha']
+          elif '404' not in current.stderr: raise RuntimeError(current.stderr)
+          pathlib.Path('/tmp/radar-payload.json').write_text(json.dumps(payload))
+          published=gh(endpoint,'--method','PUT','--input','/tmp/radar-payload.json')
+          if published.returncode: raise RuntimeError(published.stderr)
+          print('Edición pública actualizada en rama radar-data.')
+          PY

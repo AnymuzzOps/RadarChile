@@ -1,5 +1,5 @@
 import type { CoverageState } from './coverage';
-export interface Article {ref:string|number;source:string;title:string;link:string;date:string;observed?:string;official?:boolean}
+export interface Article {ref:string|number;source:string;title:string;link:string;date:string;observed?:string;official?:boolean;dateOnly?:boolean}
 export interface SourceState {
  name:string;official:boolean;regional:boolean;url:string;checked:string|null;success:string|null;changed:string|null;next:string;status:string;method:string;fetched:number;inserted:number;failures:number;error:string;interval:number;activity?:{n:number;avgMinutes:number|null}
 }

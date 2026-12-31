@@ -1,3 +1,4 @@
+import { CoverageByDate } from '../client/components/CoverageByDate'
 import { HealthPanel } from './health'
 import { mark } from './availability'
 import { download } from './assets'
@@ -10,7 +11,7 @@ export function ArticleLink({ a }: { a: Article }) {
     <a target="_blank" rel="noreferrer" href={a.link} className="article">
       <div>
         <small>
-          {a.source} · {a.observed ? 'Publicación' : 'Marca del archivo'} {stamp(a.date)}
+          {a.source} · {a.dateOnly ? 'Publicación' : a.observed ? 'Publicación' : 'Marca del archivo'} {a.dateOnly ? full(a.date) : stamp(a.date)}
           <br />
           Detección · {a.observed ? stamp(a.observed) : 'No registrada'}
           {a.link.startsWith('https://news.google.com/') ? ' · vía Google Noticias' : ''}
@@ -88,9 +89,9 @@ function Observatory({ s, data }: { s: Story; data: Edition }) {
                     </span>
                   </b>
                   <span>
-                    {day(items[0].date)} · {hour(items[0].date)}
+                    {day(items[0].date)}{items[0].dateOnly ? '' : ' · '+hour(items[0].date)}
                   </span>
-                  <span>{delta(s, items[0])}</span>
+                  <span>{items[0].dateOnly || s.articles[0].dateOnly ? '—' : delta(s, items[0])}</span>
                   <span className="bar">
                     <i style={{ width: (items.length / max) * 75 + '%' }} />
                     {items.length}
@@ -160,8 +161,8 @@ function Timeline({ s }: { s: Story }) {
           return (
             <div key={a.ref} className="moment">
               <time>
-                {day(a.date)} · {hour(a.date)}
-                <small>{delta(s, a)}</small>
+                {day(a.date)}{a.dateOnly?'':' · '+hour(a.date)}
+                <small>{a.dateOnly || s.articles[0].dateOnly?'Hora no verificada':delta(s, a)}</small>
               </time>
               <a href={a.link} target="_blank" rel="noreferrer">
                 <small>
@@ -322,18 +323,18 @@ export function Dashboard(props: Props) {
               ? 'Muestra histórica de Kimün. No se conocen las horas de detección ni de consulta originales.'
               : s.automatic
                 ? 'Agrupación automática provisional. Revisa los enlaces para contrastar el contenido.'
-                : 'Ficha revisada por el equipo editorial.'}
+                : 'Muestra de publicaciones verificadas; no es una auditoría exhaustiva.'}
           </p>
           <div className="metrics">
             <div>
-              <small>Medios con cobertura</small>
+              <small>Medios detectados</small>
               <strong>
-                {s.count} <em>/ {s.media.length}</em>
+                {s.count} {s.origin!=='Muestra verificada' && <em>/ {s.media.length}</em>}
               </strong>
             </div>
             <div>
               <small>Sin detección</small>
-              <strong>{s.media.filter((n) => mark(s, n, data.channels) === 'Sin detección').length}</strong>
+              <strong>{s.origin==='Muestra verificada'?'—':s.media.filter((n) => mark(s, n, data.channels) === 'Sin detección').length}</strong>
               {directUnknown(s,data)>0 && <small>{directUnknown(s,data)} sin comprobar</small>}
             </div>
             <button onClick={sources}>
@@ -352,15 +353,15 @@ export function Dashboard(props: Props) {
             </button>
           </div>
           <p>
-            Los intervalos parten de la primera marca del grupo ({stamp(s.articles[0].date)}). Son
-            aproximados. La falta de registros no demuestra ausencia de cobertura.{' '}
+            Los registros no equivalen a cobertura total. {' '}
             <button className="inline" onClick={method}>
               Metodología
             </button>
           </p>
           {section === 1 ? (
             <>
-              <Observatory s={s} data={data} />
+              <CoverageByDate articles={s.articles} archive={s.origin==='Kimün'} priority={s.score} />
+              <details className="coverageTableDetails"><summary>Ver detalle por medio y enlaces</summary><Observatory s={s} data={data} /></details>
               {data.channels.length>0 && <details className="health-accordion"><summary>Estado de las {data.channels.length} fuentes monitoreadas</summary><HealthPanel channels={data.channels} monitorEnabled={data.monitorEnabled} monitorRoundMinutes={data.monitorRoundMinutes} lastIngestAt={data.lastIngestAt} /></details>}
             </>
           ) : (

@@ -1,3 +1,4 @@
+import { CoverageByDate } from '../components/CoverageByDate';
 import { COVERAGE_LABELS } from '../../shared/coverage';
 import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -214,8 +215,7 @@ export default function EventPage() {
                 <div>
                   <h2>Evolución de la cobertura</h2>
                   <p>
-                    Medios distintos que se sumaron al acontecimiento desde la primera publicación detectada, según tipo
-                    de fuente.
+                    Compara publicaciones por fecha y medio; el acumulado está disponible abajo.
                   </p>
                 </div>
                 <div className="chart-legend">
@@ -230,7 +230,8 @@ export default function EventPage() {
                   </span>
                 </div>
               </div>
-              <CoverageSeriesChart series={event.series} />
+              <CoverageByDate priority={event.scores.score} articles={event.articles.map(a=>({source:a.sourceName,date:a.publishedAt,link:a.url,official:a.sourceType==='oficial'}))} />
+              <details><summary>Ver evolución acumulada</summary><CoverageSeriesChart series={event.series} /></details>
             </section>
 
             <section className="card-block" id="cobertura">

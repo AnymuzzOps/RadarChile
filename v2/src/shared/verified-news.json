@@ -1,0 +1,389 @@
+[
+  {
+    "id": "actual-los-bronces",
+    "title": "Crisis ambiental de Los Bronces y contaminación del Mapocho",
+    "short": "Emergencia en Los Bronces",
+    "category": "ambiente",
+    "region": "Metropolitana",
+    "summary": "La crisis por vertimientos mineros en la cuenca del Mapocho sigue bajo investigación. La faena permanece paralizada y Anglo American anunció un fondo de apoyo de US$100 millones para afectados.",
+    "image": "agua",
+    "patterns": [
+      "los bronces",
+      "mapocho"
+    ],
+    "articles": [
+      {
+        "source": "Reuters",
+        "date": "2026-12-17T15:00:00Z",
+        "dateOnly": true,
+        "title": "Regulador chileno anuncia cargos por descargas al río",
+        "link": "https://www.reuters.com/legal/litigation/chile-regulator-file-three-charges-against-anglo-american-over-river-discharge-2026-12-17/",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-18T15:00:00Z",
+        "dateOnly": true,
+        "title": "Fiscalía y PDI realizan peritajes en la faena",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/nueve-horas-de-peritajes-en-los-bronces-pdi-incauta-equipos-y-fiscalia-apunta-a-la-cadena-de-mando.shtml",
+        "official": false
+      },
+      {
+        "source": "T13",
+        "date": "2026-12-19T15:00:00Z",
+        "dateOnly": true,
+        "title": "Autoridad declara alerta sanitaria tras nuevo derrame",
+        "link": "https://www.t13.cl/noticia/nacional/german-codina-confirma-alerta-sanitaria-por-derrame-bronces-19-12-2026",
+        "official": false
+      },
+      {
+        "source": "La Tercera",
+        "date": "2026-12-19T15:00:00Z",
+        "dateOnly": true,
+        "title": "Autoridades fijan plazos para corregir fallas en Los Bronces",
+        "link": "https://www.latercera.com/nacional/noticia/los-bronces-mineria-y-sernageomin-dan-hasta-el-22-de-diciembre-a-anglo-american-para-corregir-fallas-tras-derrame/",
+        "official": false
+      },
+      {
+        "source": "DW",
+        "date": "2026-12-21T15:00:00Z",
+        "dateOnly": true,
+        "title": "Kast solicita sanciones por contaminación del río",
+        "link": "https://amp.dw.com/es/kast-exige-sanciones-para-minera-por-contaminaci%C3%B3n-de-r%C3%ADo-en-chile/a-80272538",
+        "official": false
+      },
+      {
+        "source": "Associated Press",
+        "date": "2026-12-24T15:00:00Z",
+        "dateOnly": true,
+        "title": "Mina seguirá cerrada al menos otras tres semanas",
+        "link": "https://apnews.com/article/3e7432521bd95854c6e4364622437917",
+        "official": false
+      },
+      {
+        "source": "Reuters",
+        "date": "2026-12-26T15:00:00Z",
+        "dateOnly": true,
+        "title": "Tribunal extiende cierre de la mina hasta enero",
+        "link": "https://www.reuters.com/legal/litigation/chilean-court-orders-extension-shutdown-anglo-americans-copper-mine-2026-12-26/",
+        "official": false
+      },
+      {
+        "source": "Ministerio de Salud",
+        "date": "2026-12-26T15:00:00Z",
+        "dateOnly": true,
+        "title": "Minsal acota restricción sanitaria a un predio",
+        "link": "https://www.minsal.cl/ministerio-de-salud-restringe-venta-de-lechugas-solo-del-predio-donde-se-detecto-muestra-contaminada/",
+        "official": true
+      },
+      {
+        "source": "Presidencia",
+        "date": "2026-12-27T15:00:00Z",
+        "dateOnly": true,
+        "title": "Gobierno informa medidas para enfrentar la emergencia",
+        "link": "https://www.presidencia.gob.cl/noticias/presidente-kast-y-situacion-en-los-bronces-estamos-trabajando-sin-descanso-y-lo-seguiremos-haciendo",
+        "official": true
+      },
+      {
+        "source": "The Wall Street Journal",
+        "date": "2026-12-28T15:00:00Z",
+        "dateOnly": true,
+        "title": "Anglo American mantiene suspendidas las operaciones",
+        "link": "https://www.wsj.com/business/anglo-american-extends-los-bronces-operations-halt-indefinitely-2840d5fb",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Embajador explica ausencia de Kast en cumbre por crisis de Los Bronces",
+        "link": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/30/le-deseamos-larga-vida-embajador-de-chile-elogia-a-trump-en-cumbre-sin-kast-por-los-bronces.shtml",
+        "official": false
+      },
+      {
+        "source": "Emol",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Diplomático chileno aborda emergencia ambiental en la cumbre",
+        "link": "https://www.emol.com/noticias/Internacional/2026/12/30/1221326/embajador-chileno-trump.html",
+        "official": false
+      },
+      {
+        "source": "Associated Press",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Empresa anuncia fondo de ayuda a afectados",
+        "link": "https://apnews.com/article/0b97c12f3d26f601a52de31836d4cfc4",
+        "official": false
+      },
+      {
+        "source": "El País",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Anglo American compromete fondo de ayuda por contaminación",
+        "link": "https://elpais.com/chile/2026-12-30/anglo-american-anuncia-un-fondo-de-ayuda-de-100-millones-de-dolares-para-los-afectados-por-la-contaminacion-del-rio-mapocho.html",
+        "official": false
+      },
+      {
+        "source": "El País",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Impacto de la contaminación en la confianza en la minería chilena",
+        "link": "https://elpais.com/chile/2026-12-31/contaminacion-en-el-mapocho-esta-situacion-ha-afectado-la-reputacion-y-la-confianza-en-la-mineria-chilena.html",
+        "official": false
+      }
+    ]
+  },
+  {
+    "id": "actual-cobre",
+    "title": "Estados Unidos anuncia arancel al cobre refinado",
+    "short": "Arancel al cobre chileno",
+    "category": "economia",
+    "region": "Nacional",
+    "summary": "Estados Unidos anunció un arancel del 15% a las importaciones de cobre refinado desde el 1 de enero de 2027. El Gobierno de Chile manifestó preocupación y el sector minero evalúa el impacto sobre las exportaciones.",
+    "image": "norte",
+    "patterns": [
+      "arancel",
+      "cobre"
+    ],
+    "articles": [
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "EE.UU. fija nuevo arancel al cobre refinado",
+        "link": "https://www.biobiochile.cl/noticias/internacional/eeuu/2026/12/31/trump-fija-arancel-del-15-al-cobre-refinado-importado-desde-enero-de-2027-y-enciende-alertas-en-chile.shtml",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Precio del cobre reacciona al anuncio de arancel",
+        "link": "https://www.biobiochile.cl/noticias/economia/actualidad-economica/2026/12/31/arancel-de-trump-dispara-el-precio-del-cobre-y-pone-contra-las-cuerdas-la-industria-minera-en-chile.shtml",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Gobierno anuncia gestiones para proteger a exportadores",
+        "link": "https://www.biobiochile.cl/noticias/economia/actualidad-economica/2026/12/31/gobierno-dice-que-resguardara-los-intereses-de-los-exportadores-chilenos-ante-nuevo-arancel-al-cobre.shtml",
+        "official": false
+      },
+      {
+        "source": "Emol",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Mercados reaccionan a la medida estadounidense",
+        "link": "https://www.emol.com/noticias/Economia/2026/12/31/1221447/trump-arancel-cobre-15.html",
+        "official": false
+      },
+      {
+        "source": "Emol",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Cancillería expresa preocupación por arancel",
+        "link": "https://www.emol.com/noticias/Nacional/2026/12/31/1221469/gobierno-aranceles-eeuu-cobre-refinado.html",
+        "official": false
+      },
+      {
+        "source": "Diario Financiero",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Trump anuncia gravamen al cobre refinado",
+        "link": "https://www.df.cl/internacional/economia/trump-sacude-los-mercados-de-metales-con-un-arancel-del-15-al-cobre",
+        "official": false
+      },
+      {
+        "source": "Diario Financiero",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Sector minero chileno evalúa consecuencias",
+        "link": "https://www.df.cl/empresas/mineria/las-reacciones-del-sector-minero-local-a-aranceles-de-trump-mala",
+        "official": false
+      }
+    ]
+  },
+  {
+    "id": "actual-paine",
+    "title": "Incendio fatal en viviendas de Paine",
+    "short": "Incendio en Paine",
+    "category": "emergencia",
+    "region": "Metropolitana",
+    "summary": "Un incendio estructural ocurrido en Paine dejó cuatro personas fallecidas y varias viviendas afectadas. Bomberos y Carabineros investigan el origen del siniestro.",
+    "image": "bosque",
+    "patterns": [
+      "incendio",
+      "paine"
+    ],
+    "articles": [
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Incendio en viviendas de Paine deja víctimas fatales",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/31/un-menor-y-tres-adultos-mueren-en-incendio-estructural-que-afecto-a-tres-viviendas-en-paine.shtml",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Sobreviviente relata el incendio de Paine",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/31/destrozado-pienso-que-es-mentira-habla-padre-y-pareja-de-victimas-fatales-de-incendio-en-paine.shtml",
+        "official": false
+      },
+      {
+        "source": "Cooperativa",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Investigan incendio con víctimas en Paine",
+        "link": "https://cooperativa.cl/noticias/pais/policial/incendios/incendio-en-paine-dejo-cuatro-fallecidos-entre-ellos-un-nino-de-tres/2026-12-31/101053.html",
+        "official": false
+      },
+      {
+        "source": "T13",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Carabineros investiga incendio con cuatro fallecidos",
+        "link": "https://www.t13.cl/noticia/nacional/incendio-paine-dejo-tres-adultos-menor-edad-fallecidos-tres-casas-destruidas-31-12-2026",
+        "official": false
+      },
+      {
+        "source": "La Tercera",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Municipio coordina apoyo a familias afectadas",
+        "link": "https://copesa-la-tercera-prod.cdn.arcpublishing.com/nacional/noticia/incendio-estructural-en-paine-afecto-a-cuatro-viviendas-y-dejo-a-cuatro-personas-fallecidas/",
+        "official": false
+      }
+    ]
+  },
+  {
+    "id": "actual-kimun",
+    "title": "Veredicto del primer juicio del caso Convenios, arista Kimün",
+    "short": "Veredicto caso Convenios",
+    "category": "justicia",
+    "region": "Los Lagos",
+    "summary": "El Tribunal Oral en lo Penal de Puerto Montt declaró culpables a cuatro acusados y absolvió a dos en la arista Kimün. La causa investigó el desvío de $1.200 millones del Gobierno Regional de Los Lagos.",
+    "image": "sur",
+    "patterns": [
+      "kimun",
+      "convenio"
+    ],
+    "articles": [
+      {
+        "source": "Poder Judicial",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Tribunal comunica fundamentos del veredicto",
+        "link": "https://www.pjud.cl/prensa-y-comunicaciones/noticias-del-poder-judicial/151436",
+        "official": true
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Tribunal dicta veredicto por arista Kimün",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/12/30/primer-juicio-por-caso-convenios-llega-a-su-fin-declaran-culpables-a-4-de-6-acusados-por-arista-kimun.shtml",
+        "official": false
+      },
+      {
+        "source": "Diario Digital Los Lagos",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Veredicto en causa por fondos del GORE",
+        "link": "https://diarioloslagos.cl/puerto-montt/caso-convenios-tribunal-declara-culpables-a-cuatro-acusados-por-arista-kimun-de-1-200-millones-y-absuelve-a-dos-exdirectivas-del-gore-los-lagos/",
+        "official": false
+      },
+      {
+        "source": "Soy Chile",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Juicio Kimün concluye con cuatro culpables y dos absoluciones",
+        "link": "https://www.soychile.cl/Puerto-Montt/Sociedad/2026/12/30/977914/juicio-kimn-absueltas-funcionarias-gore.html",
+        "official": false
+      },
+      {
+        "source": "Radio Sago",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Tribunal acoge demanda de restitución de fondos",
+        "link": "https://www.radiosago.cl/caso-kimun-absuelven-a-exfuncionarias-del-gore-los-lagos-y-cuatro-culpables-deberan-restituir-1-200-millones/",
+        "official": false
+      },
+      {
+        "source": "Puranoticia",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Seguimiento al veredicto por caso Kimün",
+        "link": "https://puranoticia.pnt.cl/regiones/caso-kimun-tribunal-condena-a-diego-ancalao-por-lavado-de-activos-en",
+        "official": false
+      }
+    ]
+  },
+  {
+    "id": "actual-peajes",
+    "title": "Reajuste de peajes y TAG para 2027",
+    "short": "Alza de peajes y TAG",
+    "category": "economia",
+    "region": "Nacional",
+    "summary": "El reajuste de tarifas de autopistas toma como referencia un IPC de 4,8%, con variaciones según concesión. El gremio de transportistas cuestionó los incrementos y sus efectos sobre los costos.",
+    "image": "andes",
+    "patterns": [
+      "peaje",
+      "tag"
+    ],
+    "articles": [
+      {
+        "source": "Diario Financiero",
+        "date": "2026-12-28T15:00:00Z",
+        "dateOnly": true,
+        "title": "Reajuste anual de tarifas de autopistas toma como referencia el IPC",
+        "link": "https://www.df.cl/empresas/industria/tag-y-peajes-subiran-4-8-en-2027-se-pone-fin-a-tres-anos-de",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-29T15:00:00Z",
+        "dateOnly": true,
+        "title": "Peajes y TAG se reajustan para 2027",
+        "link": "https://www.biobiochile.cl/noticias/economia/actualidad-economica/2026/12/29/ante-nuevo-repunte-de-la-inflacion-los-peajes-y-tag-se-reajustaran-un-48-en-2027.shtml",
+        "official": false
+      },
+      {
+        "source": "T13",
+        "date": "2026-12-29T15:00:00Z",
+        "dateOnly": true,
+        "title": "Nuevos valores anunciados para autopistas",
+        "link": "https://www.t13.cl/noticia/nacional/tag-peajes-subiran-alrededor-4-8-partir-2027-revisa-nuevos-valores-las-autopist-29-12-2026",
+        "official": false
+      },
+      {
+        "source": "Emol",
+        "date": "2026-12-29T15:00:00Z",
+        "dateOnly": true,
+        "title": "Comparación del reajuste entre concesionarias",
+        "link": "https://www.emol.com/noticias/Economia/2026/12/29/1221232/tarifas-tag-reajuste-48-enero.html",
+        "official": false
+      },
+      {
+        "source": "CNN Chile",
+        "date": "2026-12-29T15:00:00Z",
+        "dateOnly": true,
+        "title": "Tarifas de distintas autopistas subirán en enero",
+        "link": "https://www.cnnchile.com/pais/tag-y-peajes-subiran-hasta-85-en-enero-de-2027-revisa-las-nuevas-tarifas-por-autopista/",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Camioneros cuestionan las nuevas tarifas",
+        "link": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/31/esto-no-se-entiende-alza-de-peajes-abre-nuevo-flanco-entre-camioneros-y-el-gobierno.shtml",
+        "official": false
+      }
+    ]
+  }
+]

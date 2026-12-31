@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { getEdition } from './edition';
+import { readScheduledEdition } from './scheduled-edition';
 import { cors } from 'hono/cors';
 import type { D1Database, ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
 import { ANALYSIS_WINDOW_DAYS, SOURCES } from '../shared/sources';
@@ -90,7 +91,16 @@ app.get('/api/health', async (c) => {
 });
 
 app.get('/api/edition', async (c) => {
- try {return c.json(await getEdition(createD1Db(c.env.DB),new Date(),c.env.INGEST_ENABLED==='true',Math.ceil(SOURCES.length/shardSizeOf(c.env))*5));} catch (error) {return handleError(c,error);}
+ const now=new Date();
+ // Avoid an outbound request in local/CI Wrangler; production only.
+ const host=new URL(c.req.url).hostname;
+ const scheduled=host==='localhost'||host==='127.0.0.1'?null:await readScheduledEdition(now);
+ try {
+   const local=await getEdition(createD1Db(c.env.DB),now,c.env.INGEST_ENABLED==='true',Math.ceil(SOURCES.length/shardSizeOf(c.env))*5);
+   const remoteAt=Date.parse(scheduled?.lastIngestAt??'');
+   const localAt=Date.parse(local.lastIngestAt??'');
+   return c.json(scheduled&&(!Number.isFinite(localAt)||remoteAt>=localAt)?scheduled:local);
+ } catch (error) {return scheduled?c.json(scheduled):handleError(c,error);}
 });
 app.get('/api/overview', async (c) => {
   try {

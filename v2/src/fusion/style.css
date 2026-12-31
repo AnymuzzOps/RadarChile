@@ -1537,3 +1537,7 @@ button:disabled {
 .health-accordion{margin-top:1.4rem;padding:1rem;border:1px solid rgba(255,255,255,.12);border-radius:10px}.health-accordion summary{cursor:pointer;color:#5ce3ce}
 footer.wrap{flex-wrap:wrap;gap:12px}
 body{margin:0;background:var(--back);}
+
+/* Simplify the front page and progressively disclose detailed data. */
+.mission{padding-bottom:6px}.mission h1{max-width:28ch}.mission p{margin:5px 0 8px}.missionCaveat{font-size:11px}.coverageTableDetails{border:1px solid rgba(127,143,158,.25);border-radius:12px;padding:14px;margin:18px 0}.coverageTableDetails>summary{cursor:pointer;font-weight:700;padding:5px}.coverageTableDetails[open]>summary{margin-bottom:16px}
+.thumbScore{font-size:11px;opacity:.9;margin-left:5px;letter-spacing:0}.thumbnail.selected .thumbScore{color:inherit}

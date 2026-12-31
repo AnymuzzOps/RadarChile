@@ -15,3 +15,9 @@ Configurar ADMIN_TOKEN como secreto de Cloudflare para ingestión manual autoriz
 ## Interpretación
 Con cobertura = nota detectada y enlazada. Sin detección = consulta reciente sin coincidencia. Pendiente, inaccesible o vencida = desconocido. Se excluyen estos estados del denominador de cobertura evaluada; solo se marca subcobertura si al menos el 60% del universo previsto está evaluado. No implica ausencia absoluta ni intención editorial. Las cifras históricas de cobertura configurada son distintos de la tasa evaluada en cada ficha.
 Se respetan robots.txt, respuestas de bloqueo, límites de descarga y pausas; sin recursos gráficos de terceros redistribuidos.
+
+## Actualización automática sin ampliar el plan de Cloudflare
+
+El flujo `radar-edition.yml` consulta las fuentes cada hora (o manualmente desde Actions), procesa con SQLite en Node y escribe exclusivamente una edición JSON pública en la rama `radar-data`. No utiliza secretos de Cloudflare ni modifica D1; los detalles avanzados de D1 conservan sus propios datos. El Worker usa la edición programada más reciente cuando está disponible, y conserva la edición local o el archivo si falla. La agenda de GitHub Actions puede retrasarse; la portada muestra la hora de corte y el estado de las consultas. El cron del Worker permanece desactivado para evitar superar el presupuesto de CPU gratuito. La muestra inicial verificada del 31/12/2026 incluye fuentes enlazadas y fechas de publicación con precisión de día; no se cuenta como auditoría automática.
+
+El gráfico de cada noticia agrupa publicaciones únicas por medio y día de Santiago; las fuentes oficiales se muestran aparte. El pico indica el día con más notas detectadas, no la posición en portada ni la audiencia.
