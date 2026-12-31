@@ -29,6 +29,7 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
  const elapsed=beginning&&peak?distance(beginning.day,peak.day):null;
  const firstDelay=beginning&&first?distance(beginning.day,first.day):null;
  const milestoneName=(day:string)=>[beginning?.day===day?documented?'Inicio documentado':'Primer registro':'',first?.day===day?'Primera nota':'',peakDays.includes(day)?'Pico':''].filter(Boolean).join(' · ');
+ const selectableDays=days.filter(d=>d.total>0||d.day===beginning?.day||d.day===active.day||d.day===days.at(-1)?.day);
  const rangeLabel=days.length===1?formatDay(days[0].day):formatDay(days[0].day)+' – '+formatDay(days.at(-1)!.day);
  // Five time-axis ticks, with the entire daily series still represented as bars.
  // Exact milestone dates are identified above and highlighted on the plot.
@@ -94,7 +95,7 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
    <div className="coverageLegend">{top.map(name=><span key={name}><i style={{background:color(name)}}/>{name}</span>)}{totals.length>6&&<span><i style={{background:'#818b9a'}}/>Otros medios</span>}</div>
    <div className="coverageDayDetail">
      <div className="coverageDetailHeader"><div><h4>{formatDay(active.day)}{milestoneName(active.day)?' · '+milestoneName(active.day):''}</h4><small>{labelNotes(active.total)} registradas · {active.sources.length} medios</small></div>
-       <label className="coverageDatePicker">Explorar fecha<select aria-label="Seleccionar fecha de cobertura" value={active.day} onChange={e=>setSelected(e.target.value)}>{days.map(d=><option value={d.day} key={d.day}>{pretty(d.day)} · {d.total} notas{milestoneName(d.day)?' · '+milestoneName(d.day):''}</option>)}</select></label></div>
+       <label className="coverageDatePicker">Explorar fecha<select aria-label="Seleccionar fecha de cobertura" value={active.day} onChange={e=>setSelected(e.target.value)}>{selectableDays.map(d=><option value={d.day} key={d.day}>{pretty(d.day)} · {d.total} notas{milestoneName(d.day)?' · '+milestoneName(d.day):''}</option>)}</select><input type="date" aria-label="Elegir cualquier fecha del historial" min={days[0].day} max={days.at(-1)!.day} value={active.day} onChange={e=>{if(days.some(d=>d.day===e.target.value))setSelected(e.target.value)}}/></label></div>
      {active.sources.length?active.sources.map(s=><div className="coverageSourceRank" key={s.name}><span><i style={{background:color(s.name)}}/>{s.name}</span><span className="coverageRankTrack"><i style={{width:`${s.count/active.total*100}%`,background:color(s.name)}}/></span><b>{s.count} · {Math.round(s.count/active.total*100)}%</b></div>):<p>No hay publicaciones registradas para este día en la muestra.</p>}
    </div><small className="coverageFootnote">Volumen observado, no audiencia ni ubicación en portada. Un día sin registros no demuestra ausencia de cobertura.</small>
  </section>;
