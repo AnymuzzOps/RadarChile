@@ -1,7 +1,8 @@
 name: Radar Chile · Actualizar noticias
 on:
   schedule:
-    - cron: '17 * * * *'
+    # Second off-hour slot is a safety net if GitHub drops/delays the first.
+    - cron: '17,47 * * * *'
   push:
     branches: [main]
     paths: ['v2/src/worker/**', 'v2/src/shared/**', 'v2/scripts/publish-edition.ts', '.github/workflows/radar-edition.yml']
@@ -12,7 +13,41 @@ concurrency:
   group: radar-edition-data
   cancel-in-progress: false
 jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      collect: ${{ steps.check.outputs.collect }}
+    steps:
+      - name: Comprobar si la edición horaria realmente necesita actualizarse
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != schedule ]; then
+            echo 'collect=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Failed reads must never suppress a refresh; use the raw API format for large JSON.
+          if gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/v2-edition.json?ref=radar-data" > /tmp/radar-freshness.json; then
+            python - <<'PY'
+          import json,datetime,os
+          try:
+              edition=json.load(open('/tmp/radar-freshness.json'))
+              last=datetime.datetime.fromisoformat(edition['lastIngestAt'].replace('Z','+00:00'))
+              age=(datetime.datetime.now(datetime.timezone.utc)-last).total_seconds()
+              fresh=0<=age<50*60 and len(edition.get('cover',[]))==5
+          except Exception:
+              fresh=False
+          print('Edición vigente; no se repite la ingesta.' if fresh else 'Edición vencida; se actualizará.')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('collect='+('false' if fresh else 'true')+'\n')
+          PY
+          else
+            echo 'collect=true' >> "$GITHUB_OUTPUT"
+          fi
   collect:
+    needs: freshness
+    if: needs.freshness.outputs.collect == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
