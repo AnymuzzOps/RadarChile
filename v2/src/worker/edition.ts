@@ -1,5 +1,6 @@
 import type { SqlDb } from './db';
 import { listEvents } from './queries';
+import { rankForCover } from '../shared/edition-ranking';
 import { verifiedStories,isVerifiedDuplicate } from './verified';
 import { SOURCES, CATEGORY_LABELS } from '../shared/sources';
 import { photos } from '../shared/photos';
@@ -32,7 +33,7 @@ function photoKey(title:string,category:string,region:string):string{
 }
 export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,monitorRoundMinutes=55):Promise<Edition>{
  const [listed,polls,last]=await Promise.all([
-   listEvents(db,{limit:50,windowDays:14},now),
+   listEvents(db,{limit:80,windowDays:7},now),
    db.all<Poll>('SELECT id,last_fetch_at,last_success_at,last_error,last_items,last_status FROM sources'),
    db.first<{finished_at:string;status:string}>('SELECT finished_at,status FROM ingestion_runs WHERE finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 1'),
  ]);
@@ -75,10 +76,8 @@ export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,mo
  }
  const verified=verifiedStories(now,stories);
  const current=[...stories.filter(s=>!isVerifiedDuplicate(s)),...verified].filter(s=>Date.parse(s.updated)>=now.getTime()-7*86400000);
- const recent=current.filter(s=>Date.parse(s.updated)>=now.getTime()-72*3600000);
- const ranking=(list:Story[])=>[...list].sort((a,b)=>b.score-a.score||Date.parse(b.updated)-Date.parse(a.updated)||b.count-a.count);
- const ordered=[...ranking(recent),...ranking(current.filter(s=>!recent.includes(s)))];
+ const ordered=rankForCover(current,now);
  const archived=[...stories.filter(s=>!isVerifiedDuplicate(s)&&!current.includes(s)),...verified.filter(s=>!current.includes(s)),...historic.stories];
- const cover=[...ordered,...archived].slice(0,5).map(s=>s.id);
+ const cover=[...ordered.filter(s=>s.count>0),...ordered.filter(s=>s.count===0),...archived].slice(0,5).map(s=>s.id);
  return {stories:[...ordered,...archived],cover,cut:ordered.length?last?.finished_at??verified[0].cut:historic.cut,commit:archive.commit,total:archive.total,channels,direct:ordered.some(s=>s.automatic),lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
 }

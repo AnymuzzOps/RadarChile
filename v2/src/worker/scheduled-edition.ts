@@ -1,4 +1,5 @@
 import type { Edition } from '../shared/edition';
+import { rankForCover } from '../shared/edition-ranking';
 const SNAPSHOT='https://raw.githubusercontent.com/AnymuzzOps/RadarChile/radar-data/v2-edition.json';
 /** A signed-in runner writes only this public data branch, not production credentials. */
 export async function readScheduledEdition(now:Date):Promise<Edition|null>{
@@ -13,6 +14,9 @@ export async function readScheduledEdition(now:Date):Promise<Edition|null>{
    const timestamp=Date.parse(e.lastIngestAt??'');
    if(!Number.isFinite(timestamp)||timestamp>now.getTime()+300_000||now.getTime()-timestamp>7*86400000)return null;
    if(!Array.isArray(e.stories)||!Array.isArray(e.channels)||!Array.isArray(e.cover)||e.cover.length!==5||!e.cover.every(id=>e.stories.some(s=>s.id===id&&Array.isArray(s.articles)&&s.articles.length)))return null;
-   return {...e,monitorEnabled:true,monitorRoundMinutes:60};
+   const active=e.stories.filter(s=>s.origin!=='Kimün'&&Date.parse(s.updated)>=now.getTime()-7*86400000);
+   const ordered=rankForCover(active,now);
+   const cover=[...ordered,...e.stories.filter(s=>!active.includes(s))].slice(0,5).map(s=>s.id);
+   return {...e,cover,monitorEnabled:true,monitorRoundMinutes:60};
  }catch{return null;}
 }
