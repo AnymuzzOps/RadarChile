@@ -19,10 +19,22 @@ async function main(){
    const now=new Date();
    const outcome=await runIngest({db,trigger:'local',full:true,now,maxAgeDays:ANALYSIS_WINDOW_DAYS,hydrationBudget:250,sitemapHydrationLimit:18,rssHydrationLimit:3,fetchConcurrency:4,onProgress:console.log});
    if(outcome.run.sourcesOk===0)throw Error('No hubo consultas exitosas: se conserva la edición anterior.');
-   const edition=await getEdition(db,now,true,60);
+   const edition=await getEdition(db,now,true,60,true);
    if(!edition.stories.some(s=>s.automatic||s.articles.some(a=>a.observed)))throw Error('Sin acontecimientos automáticos: se conserva la edición anterior.');
    if(edition.cover.length!==5)throw Error('Portada incompleta.');
-   writeFileSync('.radar-state/edition.json',JSON.stringify(edition));
+   let body=JSON.stringify(edition);
+   while(Buffer.byteLength(body)>3_800_000&&edition.stories.length>edition.cover.length){
+     // Keep the front page and current leaders if a large edition exceeds the
+     // publishing size budget; the ranking explicitly indicates this limit.
+     const keep=new Set(edition.cover);
+     const limit=Math.max(edition.cover.length,Math.floor(edition.stories.length*.8));
+     const older=edition.stories.filter(s=>!keep.has(s.id)).slice(0,limit-edition.cover.length);
+     const retained=new Set([...keep,...older.map(s=>s.id)]);
+     edition.stories=edition.stories.filter(s=>retained.has(s.id));
+     edition.rankingComplete=false;
+     body=JSON.stringify(edition);
+   }
+   writeFileSync('.radar-state/edition.json',body);
    console.log(`Edición generada: ${outcome.run.sourcesOk} fuentes consultadas, ${outcome.run.itemsNew} publicaciones nuevas.`);
  }finally{sql.close();}
 }

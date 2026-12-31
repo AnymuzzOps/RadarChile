@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { coverageInsight,formatDay,type InsightArticle } from '../../shared/coverage-insight';
+import type { EventStart } from '../../shared/event-starts';
 import './coverage-insight.css';
 type Choice={fingerprint:string;variant:number;generatedAt:string};
-export function CoverageInsight({id,articles,archive=false}:{id:string;articles:InsightArticle[];archive?:boolean}){
- const insight=coverageInsight(id,articles,archive);
+export function CoverageInsight({id,articles,archive=false,eventStart}:{id:string;articles:InsightArticle[];archive?:boolean;eventStart?:EventStart}){
+ const insight=coverageInsight(id,articles,archive,eventStart);
  const [choice,setChoice]=useState<Choice|null>(null);
  useEffect(()=>{
   let active=true;

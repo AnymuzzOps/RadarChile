@@ -1,5 +1,5 @@
 import { coverageByDay, localDay } from './coverage-chart.ts';
-import { eventStartFor } from './event-starts.ts';
+import { eventStartFor,type EventStart } from './event-starts.ts';
 import type { Article } from './edition.ts';
 export type InsightArticle = Pick<Article,'source'|'date'|'link'|'official'>;
 const dateFormatter = new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -8,8 +8,8 @@ const listFormatter = new Intl.ListFormat('es-CL',{style:'long',type:'conjunctio
 const plural=(n:number)=> n===1?'publicación':'publicaciones';
 const daysBetween=(a:string,b:string)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);
 type SourceFirst={day:string;names:string[]};
-export function coverageInsight(id:string,articles:InsightArticle[],archive=false){
-  const start=eventStartFor(id);
+export function coverageInsight(id:string,articles:InsightArticle[],archive=false,eventStart?:EventStart){
+  const start=eventStart??eventStartFor(id);
   const {days,peak}=coverageByDay(articles);
   const firstBySource=new Map<string,string>();
   for(const a of articles){

@@ -725,7 +725,7 @@ export async function runIngest(options: IngestOptions): Promise<IngestOutcome> 
   const fetched = await mapLimit(selected, concurrency, async (source) => {
     const sourceStarted = Date.now();
     const prev=await db.first<{last_status:number|null;last_error:string|null;last_fetch_at:string|null}>('SELECT last_status,last_error,last_fetch_at FROM sources WHERE id=?',[source.id]);
-    const blocked=prev && ( [401,403,407,429,451].includes(prev.last_status??0) || /robots|HTTP_403|HTTP_429/i.test(prev.last_error??'') ) && Date.now()-Date.parse(prev.last_fetch_at??'')<6*3600000;
+    const blocked=prev && ( [401,403,407,429,451].includes(prev.last_status??0) || /^(ruta_excluida_por_robots|pausa_por_robots|pausa_por_estado_HTTP|robots_HTTP_(401|403|407|429|451)|robots_ilegible)$/i.test(prev.last_error??'') ) && Date.now()-Date.parse(prev.last_fetch_at??'')<6*3600000;
     if(blocked){
       return {source,result:{items:[],fetched:0,excluded:0,hydrationFetches:0,status:prev.last_status??0,error:prev.last_error??'pausa_por_estado_HTTP',latencyMs:0},ok:false,durationMs:0};
     }

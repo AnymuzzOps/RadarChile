@@ -97,6 +97,9 @@ app.get('/api/edition', async (c) => {
  // Avoid an outbound request in local/CI Wrangler; production only.
  const host=new URL(c.req.url).hostname;
  const scheduled=host==='localhost'||host==='127.0.0.1'?null:await readScheduledEdition(now);
+ // The scheduled runner is authoritative when local Worker ingestion is paused.
+ // Avoid an expensive duplicate D1 scan for the complete ranking.
+ if(scheduled&&c.env.INGEST_ENABLED!=='true')return c.json(scheduled);
  try {
    const local=await getEdition(createD1Db(c.env.DB),now,c.env.INGEST_ENABLED==='true',Math.ceil(SOURCES.length/shardSizeOf(c.env))*5);
    const remoteAt=Date.parse(scheduled?.lastIngestAt??'');

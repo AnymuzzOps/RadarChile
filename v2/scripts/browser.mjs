@@ -33,7 +33,32 @@ try {
   await chart.locator('.coveragePeakCard').click();
   assert.equal(await chart.locator('.coverageDay.isPeak.isActive').count(),1);
   if(width===390||width===1440)await chart.screenshot({path:`/tmp/fusion-coverage-${width}.png`});
-  for(const route of ['/ranking','/observatorio','/fuentes','/metodologia']){
+  // Ranking and observatory consume the exact same edition as the homepage.
+  const api=await p.request.get('http://localhost:8791/api/edition');const ed=await api.json();
+  await p.goto('http://localhost:8791/ranking');
+  await p.getByRole('heading',{name:'Ranking completo',exact:true}).waitFor();
+  assert.equal(await p.locator('.editionRankRow').first().getAttribute('data-story-id'),ed.cover[0]);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Ranking overflow '+width);
+  await p.locator('.editionRankRow').first().locator('.editionRankAction').click();
+  await p.waitForURL(/\?caso=.*vista=cobertura/);
+  await p.locator('#cobertura').getByRole('heading',{name:'Comentario RadarChile'}).waitFor();
+  await p.goto('http://localhost:8791/observatorio');
+  await p.getByRole('heading',{name:'Observatorio de las 5 noticias',exact:true}).waitFor();
+  const cards=p.locator('.editionObservatoryCard');
+  assert.equal(await cards.count(),5);
+  for(let n=0;n<5;n++){
+    await cards.nth(n).click();
+    assert.equal(await cards.nth(n).getAttribute('aria-pressed'),'true');
+    await p.locator('.editionObsSelected').getByRole('heading',{name:'Comentario RadarChile'}).waitFor();
+    await p.locator('.editionObsSelected').getByRole('heading',{name:'¿Qué medios dieron más cobertura?'}).waitFor();
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Observatorio overflow '+width+' '+n);
+  }
+  await p.goto('http://localhost:8791/fuentes');
+  await p.getByRole('heading',{name:'Fuentes y medios',exact:true}).waitFor();
+  await p.getByRole('heading',{name:'Estado de las fuentes directas'}).waitFor();
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Fuentes overflow '+width);
+  if(width===390||width===1440){await p.goto('http://localhost:8791/ranking');await p.locator('.editionRankRow').first().waitFor();await p.screenshot({path:`/tmp/fusion-ranking-${width}.png`,fullPage:true});}
+  for(const route of ['/metodologia']){
     await p.goto('http://localhost:8791'+route);
     await p.locator('h1').first().waitFor();
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,route+' '+width);

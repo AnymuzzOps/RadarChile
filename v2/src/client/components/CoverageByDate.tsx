@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Article } from '../../shared/edition';
 import { coverageByDay } from '../../shared/coverage-chart';
-import { eventStartFor } from '../../shared/event-starts';
+import { eventStartFor,type EventStart } from '../../shared/event-starts';
 import { formatDay } from '../../shared/coverage-insight';
 import './coverage-chart.css';
 
@@ -10,8 +10,8 @@ const pretty=(d:string)=>new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'s
 const distance=(from:string,to:string)=>Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000);
 const labelNotes=(n:number)=>n===1?'1 publicación':n+' publicaciones';
 
-export function CoverageByDate({id,articles,archive=false,priority}:{id?:string;articles:Pick<Article,'source'|'date'|'link'|'official'>[];archive?:boolean;priority?:number}) {
- const documented=id?eventStartFor(id):undefined;
+export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{id?:string;articles:Pick<Article,'source'|'date'|'link'|'official'>[];archive?:boolean;priority?:number;eventStart?:EventStart}) {
+ const documented=eventStart??(id?eventStartFor(id):undefined);
  const {days,peak,totals}=coverageByDay(articles,documented?.day);
  const first=days.find(d=>d.total>0);
  const beginning=documented?days.find(d=>d.day===documented.day):first;
