@@ -14,6 +14,10 @@ export async function getCommentary(db:SqlDb):Promise<CommentaryCache>{
  }catch{return {choices:{}};}
 }
 export async function refreshCommentary(db:SqlDb,ai:AiBinding,now:Date):Promise<void>{
+ // The edition is scheduled at :17; wait until after it has time to publish.
+ // The 5-minute trigger can retry the read later, but the model is capped at
+ // one inference per hour. Never infer on a visitor's page request.
+ if(now.getUTCMinutes()<25)return;
  // At most one inference per UTC hour, even if the cron retries or overlaps.
  // A failed inference leaves the deterministic factual commentary available.
  const hour=now.toISOString().slice(0,13);

@@ -10,10 +10,12 @@ export function CoverageInsight({id,articles,archive=false,eventStart}:{id:strin
   let active=true;
   // The API serves only already-generated, cached commentary. No AI inference on visits.
   if(archive){setChoice(null);return;}
-  fetch('/api/commentary').then(r=>r.ok?r.json():null).then((data:{choices?:Record<string,Choice>}|null)=>{
+  const refresh=()=>fetch('/api/commentary').then(r=>r.ok?r.json():null).then((data:{choices?:Record<string,Choice>}|null)=>{
     if(active)setChoice(data?.choices?.[id]??null);
   }).catch(()=>{if(active)setChoice(null);});
-  return()=>{active=false;};
+  void refresh();
+  const timer=setInterval(()=>{if(!document.hidden)void refresh()},180000);
+  return()=>{active=false;clearInterval(timer);};
  },[id,archive,insight.fingerprint]);
  const variant=choice?.fingerprint===insight.fingerprint&&Number.isInteger(choice.variant)&&choice.variant>=0&&choice.variant<insight.paragraphs.length?choice.variant:null;
  return <section className="radarInsight" aria-label="Comentario RadarChile">
