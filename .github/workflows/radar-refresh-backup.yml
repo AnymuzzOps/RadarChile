@@ -1,0 +1,42 @@
+name: Radar Chile · Respaldo de actualización
+on:
+  push:
+    branches: [radar-refresh]
+    paths: ['.radar-refresh-request.json']
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: radar-refresh-trigger
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verificar vigencia y solicitar ingesta en main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.radar-refresh-request.json?ref=$GITHUB_SHA" > /tmp/radar-request.json
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/v2-edition.json?ref=radar-data" > /tmp/radar-edition.json || true
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/radar-edition.yml/runs?branch=main&per_page=20" > /tmp/radar-runs.json
+          python - <<'PY'
+          import datetime,json,subprocess,os
+          stamp=datetime.datetime.now(datetime.timezone.utc)
+          marker=json.load(open('/tmp/radar-request.json'))
+          try:
+              last=datetime.datetime.fromisoformat(json.load(open('/tmp/radar-edition.json'))['lastIngestAt'].replace('Z','+00:00'))
+              fresh=0 <= (stamp-last).total_seconds() < 50*60
+          except Exception:
+              fresh=False
+          running=any(r['status'] in ('queued','in_progress','pending','waiting','requested') for r in json.load(open('/tmp/radar-runs.json'))['workflow_runs'])
+          if running:
+              print('Ya existe una actualización en ejecución; no se repite.')
+          elif fresh and marker.get('test') is not True:
+              print('Edición vigente; no se repite la ingesta.')
+          else:
+              subprocess.run(['gh','api','--method','POST','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/workflows/radar-edition.yml/dispatches','-f','ref=main'],check=True)
+              print('Actualización solicitada en main por el respaldo.')
+          PY
