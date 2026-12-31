@@ -1,0 +1,47 @@
+{
+  "name": "radar-chile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Radar Chile — observatorio independiente de cobertura mediática",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"wrangler dev --port 8787 --local\" \"vite --port 5173\"",
+    "dev:web": "vite --port 5173",
+    "dev:api": "wrangler dev --port 8787 --local",
+    "build": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.worker.json --noEmit && vite build",
+    "preview": "npm run build && wrangler dev --port 8787 --local",
+    "db:migrate": "wrangler d1 migrations apply radarchile --local",
+    "db:migrate:remote": "wrangler d1 migrations apply radarchile --remote",
+    "db:reset": "tsx scripts/reset-local.ts",
+    "ingest:local": "tsx scripts/ingest-local.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "fast-xml-parser": "^5.12.1",
+    "hono": "^5.0.4",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "robots-parser": "^3.1.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.1"
+  }
+}

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { coverageState, summarizeCoverage } from '../src/shared/coverage.ts';
+const now=new Date('2026-12-31T16:00:00Z'), first='2026-12-31T14:00:00Z';
+const ok={last_success_at:'2026-12-31T15:00:00Z',last_error:null,last_fetch_at:'2026-12-31T15:00:00Z'};
+test('no consulta: pendiente',()=>assert.equal(coverageState(false,undefined,first,now),'pending'));
+test('fuente inaccesible no implica silencio',()=>assert.equal(coverageState(false,{...ok,last_error:'503'},first,now),'unavailable'));
+test('una consulta reciente sin artículo es sin detección',()=>assert.equal(coverageState(false,ok,first,now),'undetected'));
+test('una consulta anterior al evento queda pendiente',()=>assert.equal(coverageState(false,{...ok,last_success_at:'2026-12-31T13:00:00Z'},first,now),'pending'));
+test('consulta vencida no cuenta como silencio',()=>assert.equal(coverageState(false,{...ok,last_success_at:'2026-12-31T12:00:00Z'},'2026-12-31T11:00:00Z',now),'stale'));
+test('detección preservada aunque falle después',()=>assert.equal(coverageState(true,{...ok,last_error:'503'},first,now),'covered'));
+test('denominador excluye pendientes y fallos',()=>assert.deepEqual(summarizeCoverage(['covered','undetected','pending','unavailable','stale']),{covered:1,undetected:1,audited:2,unknown:3,rate:.5}));

@@ -1,0 +1,27 @@
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { getEventDetail, getOverview, getObservatory } from '../src/worker/queries';
+import { SOURCES } from '../src/shared/sources';
+import { normalizeParams, type SqlDb } from '../src/worker/db';
+const raw=new DatabaseSync(':memory:');
+raw.exec(readFileSync(new URL('../migrations/0001_init.sql',import.meta.url),'utf8'));
+const db:SqlDb={
+  async all<T>(sql:string,params:unknown[]=[]){return raw.prepare(sql).all(...normalizeParams(params)) as T[];},
+  async first<T>(sql:string,params:unknown[]=[]){return (raw.prepare(sql).get(...normalizeParams(params))??null) as T|null;},
+  async run(sql:string,params:unknown[]=[]){return {changes:Number(raw.prepare(sql).run(...normalizeParams(params)).changes)};}
+};
+const now=new Date('2026-12-31T16:00:00Z'),first='2026-12-31T14:00:00Z',recent='2026-12-31T15:00:00Z';
+let ix=0;
+for(const s of SOURCES){
+ const n=ix++; const available=n<12;
+ await db.run('INSERT INTO sources(id,name,short_name,type,region,homepage,feed_url,feed_kind,created_at,updated_at,last_fetch_at,last_success_at,last_error) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',[s.id,s.name,s.shortName,s.type,s.region,s.homepage,s.feedUrl,s.feedKind,first,first,available?recent:n===12?recent:null,available?recent:null,n===12?'403':null]);
+}
+const media=SOURCES.filter(s=>s.type==='nacional');
+await db.run(`INSERT INTO events(id,slug,title,first_seen_at,last_seen_at,last_article_at,created_at,updated_at,expected_media,article_count,media_count,score,severity,urgency_base,urgency,social,environmental,economic) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,['test','test','Caso de prueba sintético',first,first,first,first,first,19,1,1,90,95,95,95,95,95,95]);
+await db.run(`INSERT INTO articles(id,source_id,event_id,url,canonical_url,title,published_at,fetched_at,created_at,title_hash) VALUES(?,?,?,?,?,?,?,?,?,?)`,['a1',media[0].id,'test','https://example.test/a','https://example.test/a','Caso de prueba sintético',first,first,first,'hash']);
+await db.run(`INSERT INTO event_sources(event_id,source_id,first_article_at,last_article_at,article_count,first_article_id,top_article_id) VALUES(?,?,?,?,?,?,?)`,['test',media[0].id,first,first,1,'a1','a1']);
+const e=await getEventDetail(db,'test',now);assert.ok(e);assert.equal(e.mediaCount,1);assert.equal(e.auditedMedia,12);assert.equal(e.unknownMedia,7);assert.equal(e.coverageSummary.silent,11);assert.equal(e.coverage.find(x=>x.sourceId===media[12].id)?.status,'unavailable');
+const o=await getObservatory(db,now);assert.equal(o.summary.coveredPairs,1);assert.equal(o.summary.silentPairs,11);assert.equal(o.summary.unknownPairs,7);
+const h=await getOverview(db,now);assert.equal(h.ranking[0]?.auditedMedia,12);
+console.log('Migración SQL y API: medios detectados, no detectados y desconocidos separados correctamente.');
