@@ -3,7 +3,7 @@
  * available behind direct-impact events and can support an event that qualifies. */
 export type InterestLevel='direct'|'context'|'excluded';
 export interface PublicInterest { level:InterestLevel; area:string; reason:string }
-export interface InterestInput { title:string; summary?:string; urls?:string[]; region?:string; sourceType?:string; internationalHint?:boolean }
+export interface InterestInput { eventId?:string; title:string; summary?:string; urls?:string[]; region?:string; sourceType?:string; internationalHint?:boolean }
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const local=/\b(chile|chilen[oa]s?|santiago|nunoa|paine|lampa|mapocho|los bronces|biobio|araucania|antofagasta|atacama|coquimbo|valparaiso|iquique|tarapaca|arica|chillan|maule|rancagua|temuco|valdivia|puerto montt|osorno|aysen|coyhaique|magallanes|punta arenas|concepcion|talca|curico|chilectra|codelco|senapred|congreso|la moneda|tesoreria|corte suprema|suprema|contraloria|tgr|pjud|usach|ine|cae|sence|subtel|senado|camara de diputados|seremi|sernageomin|minsal|mineduc|minvu|conaf|contraloria|carabineros|sma|pdi|gore|fiscalia nacional|banco central de chile|metro de santiago|apv|pgu|isapres?|fonasa|tag|imacec)\b/;
 const foreign=/\b(cachemira|india|pakistan|argentin[ao]s?|buenos aires|brasil|brasilen[oa]s?|mexic[oa]|mexican[oa]s?|colombia|colombian[oa]s?|venezuela|venezolan[oa]s?|peru|peruan[oa]s?|bolivia|bolivian[oa]s?|ecuador|paraguay|uruguay|estados unidos|ee\.?\s*uu\.?|washington|nueva york|espana|madrid|europa|alemania|berlin|francia|paris|reino unido|londres|italia|rusia|ucrania|israel|gaza|palestina|iran|irak|siria|turquia|china|japon|corea|australia|canada|sudan|afganistan|filipinas|vietnam|indonesia|nepal|bangladesh|tailandia|taiwan|somalia|kenia|etiopia|grecia|libano|egipto|marruecos|nigeria)\b/;
@@ -25,8 +25,12 @@ const isolated=/\b(homicidio|crimen|asesinat[a-z]*|robo|hurto|asalto|detenid[a-z
 const reaction=/\b(critica[nm]?|cuestiona[n]?|emplaza[n]?|arremete[n]?|respalda[n]?|expresa[n]? respaldo|reacciona[n]?|pide[n]?|exige[n]?|opina[n]?|polemica|dice[n]?|respond[a-z]*|rechaza[n]? declaraciones|condena[n]? dichos|controversia|entrevista|frases|reclama[n]?)\b/;
 const result=(level:InterestLevel,area:string,reason:string):PublicInterest=>({level,area,reason});
 
+/** Editorial scope: this ongoing judicial thread remains context, not a current direct-impact headline. */
+export function isKimunCourtCase(title:string):boolean{const t=normalize(title);return /\bkimun\b/.test(t)&&/\b(convenios|arista|juicio|veredicto|investigacion|formalizacion|sentencia|condena|condenados)\b/.test(t);}
+
 export function assessPublicInterest(input:InterestInput):PublicInterest {
   const title=normalize(input.title??''), body=normalize(input.summary??'').slice(0,1800), full=title+' '+body;
+  if(input.eventId==='actual-kimun'||isKimunCourtCase(title))return result('context','seguimiento judicial','Antecedente de un proceso judicial que se conserva como contexto, no como una emergencia o afectación directa nueva.');
   const paths=(input.urls??[]).map(u=>{try{return normalize(new URL(u).pathname)}catch{return ''}});
   const intl=Boolean(input.internationalHint)||(paths.length>0&&paths.every(p=>internationalPath.test(p)))||foreign.test(title)||(!local.test(title)&&!paths.some(p=>domesticPath.test(p))&&foreign.test(body));
   const domestic=local.test(full)||paths.some(p=>domesticPath.test(p))||Boolean(input.region&&input.region!=='Nacional'&&input.region!=='Sin región')||['regional','oficial','nacional'].includes(input.sourceType??'');

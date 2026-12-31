@@ -37,4 +37,7 @@ const filtered=await getEdition(db,now);
 assert.equal(filtered.stories.some(s=>s.id==='foreign'),false);
 assert.equal((await db.first<{n:number}>('SELECT COUNT(*) AS n FROM articles WHERE id=?',['a2']))?.n,1);
 assert.equal(filtered.stories.find(s=>s.id==='test')?.publicInterest?.level,'direct');
+assert.equal(filtered.stories.find(s=>s.id==='actual-kimun')?.publicInterest?.level,'context');
+assert.ok(!filtered.cover.includes('actual-kimun'));
+assert.equal(filtered.cover.length,5);
 console.log('Migración SQL y API: medios detectados, no detectados y desconocidos separados correctamente.');
