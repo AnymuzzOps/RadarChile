@@ -56,6 +56,7 @@ function Header() {
 
   const solid = scrolled || !isHome;
   const lastIngest = health.data?.lastIngestAt ?? null;
+  useEffect(()=>{const timer=window.setInterval(health.reload,120000);return ()=>window.clearInterval(timer);},[health.reload]);
 
   return (
     <>
@@ -76,7 +77,7 @@ function Header() {
           </nav>
           <div className="site-header__meta" title="Última ingesta completada">
             <span className="live-dot" />
-            {lastIngest ? `Datos actualizados ${relativeTime(lastIngest, now)}` : 'Observatorio activo'}
+            {lastIngest ? `Datos actualizados ${relativeTime(lastIngest, now)}` : 'Primera ingesta pendiente'}
           </div>
           <button
             type="button"

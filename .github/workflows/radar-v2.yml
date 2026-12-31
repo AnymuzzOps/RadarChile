@@ -32,6 +32,9 @@ jobs:
       - run: npx --no-install tsx scripts/smoke-v2.ts
       - run: npx --no-install wrangler d1 migrations apply radarchile --local
       - run: npx --no-install wrangler deploy --dry-run --outdir /tmp/radar-v2-build
+      - name: Instalar navegador para pruebas
+        working-directory: .
+        run: npm ci
       - name: Probar dashboard real con D1 local
         run: |
           npx --no-install wrangler dev --local --port 8791 > /tmp/radar-v2.log 2>&1 &
@@ -40,3 +43,8 @@ jobs:
           curl --retry 20 --retry-delay 2 --retry-connrefused -fsS http://localhost:8791/api/health
           curl -fsS http://localhost:8791/api/overview | node -e 'let d="";process.stdin.on("data",x=>d+=x).on("end",()=>{const j=JSON.parse(d);if(j.stats.sourcesTotal!==44)process.exit(1);console.log("44 fuentes configuradas. Estado vacío válido.");})'
           curl -fsS http://localhost:8791/ | grep -q 'Radar Chile'
+          CHROME="$(command -v google-chrome)" node scripts/browser.mjs
+      - name: Diagnóstico de fuentes sin publicación
+        timeout-minutes: 5
+        continue-on-error: true
+        run: npx --no-install tsx scripts/diagnose-v2.ts

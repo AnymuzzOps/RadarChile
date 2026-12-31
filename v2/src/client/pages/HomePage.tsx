@@ -27,28 +27,34 @@ import {
   UndercoveredCard,
 } from '../components/Common';
 
+function Mission({status}:{status:string}){return (
+      <section className="mission container container--wide" aria-label="Objetivo de RadarChile">
+        <span className="eyebrow">Observatorio independiente · Chile</span>
+        <h1>¿Qué medios no registran cobertura de las noticias importantes?</h1>
+        <p>RadarChile compara hechos de interés público con noticias verificables de medios nacionales, regionales y organismos oficiales. Sin detección no es ausencia de cobertura comprobada.</p>
+        <div className="mission-status">{status}</div>
+      </section>);}
 export default function HomePage() {
   const { data, loading, error, reload } = useApi<OverviewResponse>('/api/overview');
   useDocumentTitle('');
   useEffect(()=>{const id=window.setInterval(reload, 120000); return ()=>window.clearInterval(id);},[reload]);
 
+  const status = data?.stats.lastIngestAt ? `Última ingesta: ${new Date(data.stats.lastIngestAt).toLocaleString('es-CL',{timeZone:'America/Santiago'})} · ${data.stats.sourcesOkLastCycle}/${data.stats.sourcesTotal} fuentes con consulta reciente · Estado ${data.stats.lastIngestStatus??'desconocido'}` : error?'Monitor no disponible: no se ha podido comprobar el estado.':loading?'Consultando estado del monitor…':'Monitoreo aún sin ingestas. La base está esperando la primera actualización.';
   if (loading && !data) {
     return (
-      <div className="container" style={{ paddingTop: 'calc(var(--header-h) + 90px)' }}>
-        <Loader label="Calibrando el radar" />
-      </div>
+      <><Mission status={status} /><div className="container"><Loader label="Calibrando el radar" /></div></>
     );
   }
 
   if (error && !data) {
     return (
-      <div className="container page">
+      <><Mission status={status} /><div className="container">
         <StateBox
           title="No se pudo cargar el observatorio"
           message={error}
           onRetry={reload}
         />
-      </div>
+      </div></>
     );
   }
 
@@ -58,12 +64,7 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="mission container container--wide" aria-label="Objetivo de RadarChile">
-        <span className="eyebrow">Observatorio independiente · Chile</span>
-        <h1>¿Qué medios no registran cobertura de las noticias importantes?</h1>
-        <p>RadarChile compara hechos de interés público con noticias verificables de medios nacionales, regionales y organismos oficiales. Sin detección no es ausencia de cobertura comprobada.</p>
-        <div className="mission-status">{stats.lastIngestAt ? `Última ingesta: ${new Date(stats.lastIngestAt).toLocaleString('es-CL',{timeZone:'America/Santiago'})} · ${stats.sourcesOkLastCycle}/${stats.sourcesTotal} fuentes con consulta reciente` : 'Monitoreo aún sin ingestas. La base está esperando la primera actualización.'}{stats.lastIngestStatus && ` · Estado ${stats.lastIngestStatus}`}</div>
-      </section>
+      <Mission status={status} />
       <HeroCarousel slides={hero} />
 
       <div className="container container--wide">
