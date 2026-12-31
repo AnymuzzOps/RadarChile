@@ -21,3 +21,9 @@ Se respetan robots.txt, respuestas de bloqueo, límites de descarga y pausas; si
 El flujo `radar-edition.yml` consulta las fuentes cada hora (o manualmente desde Actions), procesa con SQLite en Node y escribe exclusivamente una edición JSON pública en la rama `radar-data`. No utiliza secretos de Cloudflare ni modifica D1; los detalles avanzados de D1 conservan sus propios datos. El Worker usa la edición programada más reciente cuando está disponible, y conserva la edición local o el archivo si falla. La agenda de GitHub Actions puede retrasarse; la portada muestra la hora de corte y el estado de las consultas. El cron del Worker permanece desactivado para evitar superar el presupuesto de CPU gratuito. La muestra inicial verificada del 31/12/2026 incluye fuentes enlazadas y fechas de publicación con precisión de día; no se cuenta como auditoría automática.
 
 El gráfico de cada noticia agrupa publicaciones únicas por medio y día de Santiago; las fuentes oficiales se muestran aparte. El pico indica el día con más notas detectadas, no la posición en portada ni la audiencia.
+
+### Comentario RadarChile y fecha del acontecimiento
+
+La fecha de inicio se muestra solo cuando una fuente enlazada la confirma; no se confunde con el primer registro periodístico. El comentario de cobertura se calcula con las publicaciones fechadas de la muestra, las primeras fechas por medio y el máximo diario detectado. Los comunicados oficiales no cuentan como publicaciones de prensa. Si una fecha no está confirmada se indica explícitamente.
+
+La redacción asistida por Workers AI selecciona la formulación más clara entre dos versiones factuales mediante una única inferencia acotada por hora, con el modelo incluido en Workers Free y sin ninguna llamada de IA por visita. Si la IA no está disponible, se supera una cuota o la edición cambia, se conserva la narración automática y la etiqueta se ajusta de forma honesta. No se amplía el plan de Cloudflare.

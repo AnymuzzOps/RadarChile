@@ -7,3 +7,4 @@
 .coverageModes button:focus-visible,.coverageDay:focus-visible{outline:2px solid #16877b;outline-offset:2px}
 @media(max-width:480px){.coverageChart{padding:14px}.coverageAxis{flex-basis:25px}.coverageSourceRank{gap:6px;font-size:11px}.coverageDayDetail{gap:8px}}
 .coveragePriority{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:12px;margin-top:16px}.coveragePriority span{opacity:.72}
+.coverageJump{display:flex;gap:6px;justify-content:flex-end}.coverageJump button{font:inherit;font-size:11px;background:transparent;color:inherit;border:1px solid rgba(127,143,158,.35);padding:5px 9px;border-radius:7px;cursor:pointer}

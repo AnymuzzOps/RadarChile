@@ -1,3 +1,4 @@
+import { CoverageInsight } from '../components/CoverageInsight';
 import { CoverageByDate } from '../components/CoverageByDate';
 import { COVERAGE_LABELS } from '../../shared/coverage';
 import type { CSSProperties } from 'react';
@@ -230,6 +231,7 @@ export default function EventPage() {
                   </span>
                 </div>
               </div>
+              <CoverageInsight id={event.id} articles={event.articles.map(a=>({source:a.sourceName,date:a.publishedAt,link:a.url,official:a.sourceType==='oficial'}))} />
               <CoverageByDate priority={event.scores.score} articles={event.articles.map(a=>({source:a.sourceName,date:a.publishedAt,link:a.url,official:a.sourceType==='oficial'}))} />
               <details><summary>Ver evolución acumulada</summary><CoverageSeriesChart series={event.series} /></details>
             </section>

@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { getEdition } from './edition';
+import { getCommentary, refreshCommentary } from './commentary';
 import { readScheduledEdition } from './scheduled-edition';
 import { cors } from 'hono/cors';
 import type { D1Database, ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
@@ -23,6 +24,7 @@ export interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
   ADMIN_TOKEN?: string;
   AI_SUMMARY?: string;
+  AI_COMMENTARY?: string;
   AI_MODEL?: string;
   INGEST_SHARD_SIZE?: string;
   MAX_HYDRATIONS?: string;
@@ -102,6 +104,7 @@ app.get('/api/edition', async (c) => {
    return c.json(scheduled&&(!Number.isFinite(localAt)||remoteAt>=localAt)?scheduled:local);
  } catch (error) {return scheduled?c.json(scheduled):handleError(c,error);}
 });
+app.get('/api/commentary', async (c) => c.json(await getCommentary(createD1Db(c.env.DB))));
 app.get('/api/overview', async (c) => {
   try {
     const db = createD1Db(c.env.DB);
@@ -244,6 +247,9 @@ app.all('/api/*', (c) => c.json({ error: 'Ruta no encontrada' }, 404));
 // ───────────────────────────── Cron ─────────────────────────────
 
 async function scheduledRun(env: Env, controller: ScheduledController): Promise<void> {
+  if(env.AI_COMMENTARY==='true' && env.AI) {
+    try { await refreshCommentary(createD1Db(env.DB),env.AI,new Date(controller.scheduledTime)); } catch (error) { console.warn('Comentario IA no disponible',errorMessage(error)); }
+  }
   if(env.INGEST_ENABLED!=='true') return;
   const db = createD1Db(env.DB);
   const shardSize = shardSizeOf(env);
