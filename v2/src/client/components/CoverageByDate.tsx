@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId,useState } from 'react';
 import type { Article } from '../../shared/edition';
 import { coverageByDay,coveragePeriods } from '../../shared/coverage-chart';
 import { eventStartFor,type EventStart } from '../../shared/event-starts';
@@ -18,6 +18,8 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
  const [selected,setSelected]=useState<string|null>(null);
  const [percent,setPercent]=useState(false);
  const [mode,setMode]=useState<'curve'|'bars'>('curve');
+ const [allActiveDays,setAllActiveDays]=useState(false);
+ const activeClip='coverage-active-'+useId().replace(/[^a-zA-Z0-9_-]/g,'');
  const active=days.find(d=>d.day===selected)??peak??beginning;
  if(!days.length||!active)return <section className="coverageChart"><h3>¿Qué medios dieron más cobertura?</h3><p>Aún no hay publicaciones fechadas de medios para graficar.</p></section>;
 
@@ -29,6 +31,8 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
  const elapsed=beginning&&peak?distance(beginning.day,peak.day):null;
  const firstDelay=beginning&&first?distance(beginning.day,first.day):null;
  const milestoneName=(day:string)=>[beginning?.day===day?documented?'Inicio documentado':'Primer registro':'',first?.day===day?'Primera nota':'',peakDays.includes(day)?'Pico':''].filter(Boolean).join(' · ');
+ const daysWithNews=days.filter(d=>d.total>0);
+ const visibleNewsDays=allActiveDays?daysWithNews:daysWithNews.slice(0,18);
  const selectableDays=days.filter(d=>d.total>0||d.day===beginning?.day||d.day===active.day||d.day===days.at(-1)?.day);
  const rangeLabel=days.length===1?formatDay(days[0].day):formatDay(days[0].day)+' – '+formatDay(days.at(-1)!.day);
  // Five time-axis ticks, with the entire daily series still represented as bars.
@@ -39,8 +43,10 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
  const contains=(p:typeof periods[number],day:string|undefined)=>!!day&&p.day<=day&&day<=p.end;
  const periodLabel=(p:typeof periods[number])=>unit==='día'?formatDay(p.day):formatDay(p.day)+' – '+formatDay(p.end);
  const selectedDay=(p:typeof periods[number])=>contains(p,peak?.day)?peak!.day:contains(p,beginning?.day)?beginning!.day:p.selectDay;
- const points=periods.map((p,i)=>({x:30+(i+.5)*940/periods.length,y:205-180*p.total/plotMaximum}));
+ const bandWidth=940/periods.length;
+ const points=periods.map((p,i)=>({x:30+(i+.5)*bandWidth,y:205-180*p.total/plotMaximum}));
  const smooth=points.map((p,i)=>{if(!i)return 'M '+p.x+' '+p.y;const last=points[i-1],mid=(last.x+p.x)/2;return 'C '+mid+' '+last.y+' '+mid+' '+p.y+' '+p.x+' '+p.y}).join(' ');
+ const areaPath='M 30 205 L 30 '+points[0].y+' L '+points[0].x+' '+points[0].y+smooth.replace(/^M [\d.]+ [\d.]+/,'')+' L 970 '+points.at(-1)!.y+' L 970 205 Z';
  const score=priority===undefined?null:Math.min(100,Math.max(0,Math.round(priority)));
  return <section className="coverageChart" aria-label="Evolución de cobertura por medio">
    <div className="coverageChartHead"><div><span className="coverageKicker">EVOLUCIÓN COMPLETA</span><h3>¿Qué medios dieron más cobertura?</h3><p>{rangeLabel} · {days.length} {days.length===1?'día':'días'}{archive?' · marcas del archivo':''}</p></div>
@@ -65,11 +71,13 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
      </div>}
    </div>
    <div className="coveragePlotIntro"><span>{mode==='curve'?'Cobertura registrada por '+unit+' · escala izquierda':percent?'Composición por '+unit+' (no volumen)':'Publicaciones registradas por '+unit}</span>{mode==='bars'&&<div className="coverageModes" role="group" aria-label="Unidad del gráfico"><button type="button" aria-pressed={!percent} onClick={()=>setPercent(false)}>Notas</button><button type="button" aria-pressed={percent} onClick={()=>setPercent(true)}>%</button></div>}</div>
-   {mode==='curve'?<div className="coverageCurve"><div className="curveLegend"><span><i className="curveCoverage"/> Cobertura ({unit})</span>{score!==null&&<span><i className="curveImportance"/> Importancia actual ({score}/100) · referencia</span>}</div><div className="curveFrame"><div className="curveAxisLabels"><span>{plotMaximum}</span><span>{Math.round(plotMaximum/2)}</span><span>0</span></div><svg viewBox="30 20 940 190" role="img" aria-label="Curva de cobertura comparada con la importancia actual del acontecimiento" preserveAspectRatio="none">
+   {mode==='curve'?<div className="coverageCurve"><div className="curveLegend"><span><i className="curveCoverage"/> Cobertura ({unit})</span><span><i className="curveActiveLegend"/> {unit==='día'?'Día':'Período'} con publicaciones</span><span><i className="curveEmptyLegend"/> Sin registros</span>{score!==null&&<span><i className="curveImportance"/> Importancia actual ({score}/100) · referencia</span>}</div><div className="curveFrame"><div className="curveAxisLabels"><span>{plotMaximum}</span><span>{Math.round(plotMaximum/2)}</span><span>0</span></div><svg viewBox="30 20 940 190" role="img" aria-label="Curva de cobertura comparada con la importancia actual del acontecimiento" preserveAspectRatio="none">
+    <defs><clipPath id={activeClip}>{periods.map((p,i)=>p.total>0&&<rect key={p.day} x={30+i*bandWidth} y="24" width={bandWidth} height="182"/>)}</clipPath></defs>
+    {periods.map((p,i)=>p.total>0&&<rect key={p.day} data-day={p.day} className="curveActiveBand" x={30+i*bandWidth+Math.min(.6,bandWidth*.08)} y="25" width={Math.max(0,bandWidth-Math.min(1.2,bandWidth*.16))} height="180"><title>{periodLabel(p)} · {labelNotes(p.total)}</title></rect>)}
     {[0,.5,1].map(f=><g key={f}><line x1="30" x2="970" y1={205-180*f} y2={205-180*f} stroke="currentColor" opacity=".13"/></g>)}
     {score!==null&&<g><line className="curveImportanceLine" x1="30" x2="970" y1={205-1.8*score} y2={205-1.8*score}/><circle cx="30" cy={205-1.8*score} r="5" fill="#f3ba62"/></g>}
-    <path d={smooth+' L '+points.at(-1)!.x+' 205 L '+points[0].x+' 205 Z'} className="curveFill"/><path d={smooth} className="curvePath"/>
-    {periods.map((p,i)=>{const pt=points[i],start=contains(p,beginning?.day),isPeak=contains(p,peak?.day),chosen=contains(p,active.day);return <g key={p.day} role="button" tabIndex={0} aria-label={periodLabel(p)+': '+labelNotes(p.total)} onClick={()=>setSelected(selectedDay(p))} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(selectedDay(p))}}}><title>{periodLabel(p)} · {labelNotes(p.total)}</title>{(start||isPeak||chosen)&&<line x1={pt.x} x2={pt.x} y1="25" y2="205" stroke={start?'#f3ba62':isPeak?'#20b8a5':'#818b9a'} strokeDasharray="4 4" opacity=".8"/>}<circle cx={pt.x} cy={pt.y} r={start||isPeak||chosen?6:2.5} fill={start?'#f3ba62':'#20b8a5'}/><rect x={pt.x-470/periods.length} y="24" width={940/periods.length} height="182" fill="transparent"/></g>})}
+    <path d={areaPath} clipPath={'url(#'+activeClip+')'} className="curveFill"/><path d={smooth} className="curvePath"/>
+    {periods.map((p,i)=>{const pt=points[i],start=contains(p,beginning?.day),isPeak=contains(p,peak?.day),chosen=contains(p,active.day);return <g key={p.day} data-day={p.day} data-has-news={p.total>0?'true':'false'} role="button" tabIndex={0} aria-label={periodLabel(p)+': '+labelNotes(p.total)} onClick={()=>setSelected(selectedDay(p))} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(selectedDay(p))}}}><title>{periodLabel(p)} · {labelNotes(p.total)}</title>{(start||isPeak||chosen)&&<line x1={pt.x} x2={pt.x} y1="25" y2="205" stroke={start?'#f3ba62':isPeak?'#20b8a5':'#818b9a'} strokeDasharray="4 4" opacity=".8"/>}{p.total>0?<circle className="curveNewsDot" cx={pt.x} cy={pt.y} r={isPeak||chosen?7:4.5} fill="#20b8a5" stroke={start?'#f3ba62':undefined}/>: (start||chosen)&&<circle className="curveZeroDot" cx={pt.x} cy={pt.y} r="5.5" stroke={start?'#e8a44a':'#818b9a'}/>}<rect x={pt.x-470/periods.length} y="24" width={940/periods.length} height="182" fill="transparent"/></g>})}
     </svg>{score!==null&&<div className="curveAxisLabels curveAxisImportance"><span>100</span><span>50</span><span>0</span></div>}</div><div className="curveDates">{ticks.map(i=><span key={i}>{pretty(periods[i].day)}</span>)}</div><small>La línea naranja representa el puntaje temático actual, no un historial de puntajes calculados en cada fecha. {unit!=='día'?'Vista agrupada por '+unit+' para mostrar todo el historial; abajo puedes explorar cada día.':''}</small></div>:
    <div className="coveragePlot" aria-label="Cronología completa sin desplazamiento lateral">
      <div className="coverageAxis" aria-hidden="true"><span>{percent?'100%':plotMaximum}</span><span>{percent?'50%':Number((plotMaximum/2).toFixed(1))}</span><span>0</span></div>
@@ -92,6 +100,16 @@ export function CoverageByDate({id,articles,archive=false,priority,eventStart}:{
        <div className="coverageXAxis" aria-hidden="true">{ticks.map(i=><span key={i} style={{left:((i+.5)/periods.length)*100+'%',transform:i===0?'translateX(0)':i===periods.length-1?'translateX(-100%)':'translateX(-50%)'}}>{pretty(periods[i].day)}</span>)}</div>
      </div>
    </div>}
+   <section className="coverageActiveDates" aria-label="Días con publicaciones registradas">
+    <div className="coverageActiveHead"><strong><i/> Días con publicaciones</strong><span>{daysWithNews.length} de {days.length} días</span></div>
+    <svg className="coverageDayStrip" viewBox="0 0 1000 22" preserveAspectRatio="none" role="img" aria-label={daysWithNews.length+' fechas con publicaciones de '+days.length+' días del historial'}>
+      <rect className="coverageStripBase" x="0" y="2" width="1000" height="18" rx="3"/>
+      {days.map((d,index)=>d.total>0&&<rect key={d.day} data-day={d.day} className="coverageStripNews" x={Math.max(0,Math.min(1000-Math.max(2.1,1000/days.length-0.6),index*1000/days.length))} y="2" width={Math.max(2.1,1000/days.length-.6)} height="18" rx=".8"><title>{formatDay(d.day)} · {labelNotes(d.total)}</title></rect>)}
+      <line className="coverageStripSelected" x1={(days.findIndex(d=>d.day===active.day)+.5)*1000/days.length} x2={(days.findIndex(d=>d.day===active.day)+.5)*1000/days.length} y1="0" y2="22"/>
+    </svg>
+    <div className="coverageStripBounds"><span>{pretty(days[0].day)}</span><span>{pretty(days.at(-1)!.day)}</span></div>
+    {daysWithNews.length?<div className="coverageDateChips">{visibleNewsDays.map(d=><button className="coverageDateChip" key={d.day} type="button" aria-pressed={d.day===active.day} data-day={d.day} onClick={()=>setSelected(d.day)} title={formatDay(d.day)+' · '+labelNotes(d.total)} aria-label={formatDay(d.day)+': '+labelNotes(d.total)}><span>{pretty(d.day)}</span><b>{d.total}</b></button>)}{daysWithNews.length>18&&<button className="coverageMoreDates" type="button" aria-expanded={allActiveDays} onClick={()=>setAllActiveDays(v=>!v)}>{allActiveDays?'Ver menos':'Ver '+(daysWithNews.length-18)+' fechas más'}</button>}</div>:<small>Sin publicaciones registradas en la muestra.</small>}
+   </section>
    <div className="coverageLegend">{top.map(name=><span key={name}><i style={{background:color(name)}}/>{name}</span>)}{totals.length>6&&<span><i style={{background:'#818b9a'}}/>Otros medios</span>}</div>
    <div className="coverageDayDetail">
      <div className="coverageDetailHeader"><div><h4>{formatDay(active.day)}{milestoneName(active.day)?' · '+milestoneName(active.day):''}</h4><small>{labelNotes(active.total)} registradas · {active.sources.length} medios</small></div>
