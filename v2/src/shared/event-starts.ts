@@ -18,8 +18,8 @@ export function eventStartFor(id:string):EventStart|undefined{return starts[id];
 type DatedEvidence={title:string;summary?:string;publishedAt:string;sourceName:string;url:string;official?:boolean};
 const months:Record<string,number>={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
 const datePattern='(\\d{1,2})\\s+de\\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\\s+de\\s+(\\d{4}))?';
-const eventNoun='incendio|siniestro|derrame|accidente|sismo|terremoto|temblor|inundacion|aluvion|explosion|choque|colision|emergencia';
-const verbs='comenzo|se inicio|se produjo|ocurrio|se registro|iniciado|ocurrido|tuvo lugar|inicio';
+const eventNoun='incendio|siniestro|derrame|accidente|sismo|terremoto|temblor|inundacion|aluvion|explosion|choque|colision|emergencia|erupcion|brote|huelga|paro|movilizacion|protesta|manifestacion|investigacion|juicio|operativo';
+const verbs='comenzo|empezo|se inicio|se produjo|ocurrio|se registro|iniciado|ocurrido|tuvo lugar|inicio|se abrio|arranco|fue declarado|fue declarada|se declaro';
 const explicit=new RegExp('\\b('+eventNoun+')\\b[^.;!?]{0,55}?\\b(?:'+verbs+')\\s+(?:durante\\s+|el\\s+|este\\s+|pasado\\s+|la\\s+madrugada\\s+del\\s+)*(?:(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)\\s+)?'+datePattern,'gi');
 const foldText=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 /** Extract an actual onset only from an explicit occurrence clause tied to the
@@ -45,7 +45,7 @@ export function inferEventStart(title:string,articles:DatedEvidence[]):EventStar
    const iso=()=>String(yy).padStart(4,'0')+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
    if(!hit[4]&&iso()>pubDay&&mm===12&&Number(value('month'))===1)yy--;
    const date=iso();const ts=Date.parse(date+'T00:00:00Z'), pub=Date.parse(pubDay+'T00:00:00Z');
-   if(!Number.isFinite(ts)||new Date(ts).toISOString().slice(0,10)!==date||ts>pub||pub-ts>90*86400000)continue;
+   if(!Number.isFinite(ts)||new Date(ts).toISOString().slice(0,10)!==date||ts>pub||pub-ts>(hit[4]?1500:90)*86400000)continue;
    matches.push({day:date,source:article});
   }
  }

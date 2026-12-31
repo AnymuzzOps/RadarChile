@@ -15,3 +15,8 @@ test('does not guess onset, accept dates after publication, or combine conflicti
 test('does not infer the start of a different event from an article',()=>{
  assert.equal(inferEventStart('Accidente de tránsito',[article]),undefined);
 });
+
+test('a named trial can have begun months earlier, when the date is explicit',()=>{
+ const trial={...article,title:'Juicio de la arista Kimün',summary:'El juicio comenzó el 23 de julio de 2026.'};
+ assert.equal(inferEventStart(trial.title,[trial])?.day,'2026-07-23');
+});
