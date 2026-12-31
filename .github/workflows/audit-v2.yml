@@ -1,0 +1,26 @@
+name: RadarChile v2 · Audit
+on:
+  push:
+    branches: [opencode-v2]
+    paths: ['.github/workflows/audit-v2.yml','v2/package-lock.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm audit --json > /tmp/radar-audit.json || true
+          node -e 'const a=require("/tmp/radar-audit.json"); console.log("RADAR_AUDIT "+JSON.stringify({metadata:a.metadata,vulnerabilities:a.vulnerabilities,error:a.error}));'
+          npm audit --omit=dev --json > /tmp/radar-audit-prod.json || true
+          node -e 'const a=require("/tmp/radar-audit-prod.json"); console.log("RADAR_AUDIT_PROD "+JSON.stringify({metadata:a.metadata,vulnerabilities:a.vulnerabilities,error:a.error}));'
