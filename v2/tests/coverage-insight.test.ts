@@ -29,3 +29,12 @@ test('AI selection only accepts an exact bounded list of existing variants',()=>
  assert.equal(parseChoices({response:'[0,1,1]'},2),null);
  assert.equal(parseChoices({response:'Invented statement'},2),null);
 });
+
+import {matchesVerifiedTopic,samePreventiveAlert} from '../src/shared/verified-topic.ts';
+test('separates different fires instead of grouping by generic fire vocabulary',()=>{
+ assert.equal(matchesVerifiedTopic('actual-paine',[], 'Incendio en Paine deja viviendas afectadas'),true);
+ assert.equal(matchesVerifiedTopic('actual-paine',[], 'Helicóptero contra incendios forestales en Torres del Paine'),false);
+ assert.equal(matchesVerifiedTopic('actual-lampa',[], 'Incendio forestal en Lampa'),true);
+ assert.equal(samePreventiveAlert('Gobierno actualiza Botón Rojo','Incendio en Paine deja víctimas'),false);
+ assert.equal(samePreventiveAlert('Gobierno actualiza Botón Rojo','Gobierno presenta Botón Rojo'),true);
+});

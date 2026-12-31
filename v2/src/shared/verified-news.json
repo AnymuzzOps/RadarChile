@@ -577,5 +577,76 @@
         "official": false
       }
     ]
+  },
+  {
+    "id": "actual-lampa",
+    "title": "Incendio forestal en Lampa bajo alerta roja",
+    "short": "Incendio forestal en Lampa",
+    "category": "emergencia",
+    "region": "Metropolitana",
+    "summary": "El incendio forestal Lamparaíso comenzó el 30 de diciembre en Lampa. La cobertura del 31 de diciembre informa que permanece activo, bajo alerta roja, con cerca de 295 hectáreas afectadas.",
+    "image": "bosque",
+    "patterns": [
+      "incendio",
+      "lampa"
+    ],
+    "articles": [
+      {
+        "source": "Cooperativa",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Alerta roja por incendio forestal en Lampa",
+        "link": "https://www.cooperativa.cl/noticias/site/artic/20261230/pags-amp/20261230184300.html",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Incendio amenaza viviendas en sector Lamparaíso",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/30/videos-incendio-forestal-afecta-a-pastizales-y-una-toma-en-cerro-de-lampa.shtml",
+        "official": false
+      },
+      {
+        "source": "T13",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Senapred declara alerta roja por incendio en Lampa",
+        "link": "https://www.t13.cl/noticia/nacional/declaran-alerta-roja-por-incendio-forestal-lampa-se-desarrolla-cercano-vivienda-30-12-2026",
+        "official": false
+      },
+      {
+        "source": "La Tercera",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Emergencia forestal cerca de campamento en Lampa",
+        "link": "https://www.latercera.com/nacional/noticia/reportan-tres-viviendas-afectadas-en-toma-de-lampa-por-incendio-forestal-fuego-afecta-a-180-hectareas/",
+        "official": false
+      },
+      {
+        "source": "Cooperativa",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Incendio Lamparaíso continúa bajo alerta roja",
+        "link": "https://cooperativa.cl/noticias/pais/desastres-naturales/incendios-forestales/incendio-forestal-en-lampa-consume-295-hectareas-y-se-mantiene-bajo/2026-12-31/123553.html",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Incendio de Lampa sigue activo",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/31/gran-incendio-forestal-en-cerro-y-toma-de-lampa-sigue-activo-ha-consumido-295-hectareas.shtml",
+        "official": false
+      },
+      {
+        "source": "Radio Agricultura",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Incendio se aproxima a 300 hectáreas afectadas",
+        "link": "https://www.radioagricultura.cl/noticias/nacional/incendio-forestal-consume-casi-300-hectareas-en-lampa-senapred-declaro-alerta-roja_20261231/",
+        "official": false
+      }
+    ]
   }
 ]

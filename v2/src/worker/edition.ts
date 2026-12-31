@@ -1,7 +1,7 @@
 import type { SqlDb } from './db';
 import { listEvents } from './queries';
 import { rankForCover } from '../shared/edition-ranking';
-import { verifiedStories,isVerifiedDuplicate } from './verified';
+import { verifiedStories,remainingLiveStories } from './verified';
 import { SOURCES, CATEGORY_LABELS } from '../shared/sources';
 import { photos } from '../shared/photos';
 import { coverageState } from '../shared/coverage';
@@ -75,9 +75,10 @@ export async function getEdition(db:SqlDb,now=new Date(),monitorEnabled=false,mo
    score:Math.round(e.scores.score),updated:e.lastArticleAt,count:new Set(articles.filter(a=>!a.official).map(a=>a.source)).size,automatic:true,coverage});
  }
  const verified=verifiedStories(now,stories);
- const current=[...stories.filter(s=>!isVerifiedDuplicate(s)),...verified].filter(s=>Date.parse(s.updated)>=now.getTime()-7*86400000);
+ const remaining=remainingLiveStories(stories);
+ const current=[...remaining,...verified].filter(s=>Date.parse(s.updated)>=now.getTime()-7*86400000);
  const ordered=rankForCover(current,now);
- const archived=[...stories.filter(s=>!isVerifiedDuplicate(s)&&!current.includes(s)),...verified.filter(s=>!current.includes(s)),...historic.stories];
+ const archived=[...remaining.filter(s=>!current.includes(s)),...verified.filter(s=>!current.includes(s)),...historic.stories];
  const cover=[...ordered.filter(s=>s.count>0),...ordered.filter(s=>s.count===0),...archived].slice(0,5).map(s=>s.id);
  return {stories:[...ordered,...archived],cover,cut:ordered.length?last?.finished_at??verified[0].cut:historic.cut,commit:archive.commit,total:archive.total,channels,direct:ordered.some(s=>s.automatic),lastIngestStatus:last?.status??null,monitorEnabled,monitorRoundMinutes,lastIngestAt:last?.finished_at??null};
 }
