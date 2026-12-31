@@ -17,8 +17,11 @@ try {
   await p.getByRole("heading",{name:"Comentario RadarChile"}).waitFor();
   await p.getByText("Inicio del acontecimiento",{exact:true}).waitFor();
   await p.getByRole("heading",{name:"¿Qué medios dieron más cobertura?"}).waitFor();
-  await p.getByRole("button",{name:"% del día"}).click();
-  assert.equal(await p.getByRole("button",{name:"% del día"}).getAttribute("aria-pressed"),"true");
+  await p.locator(".curvePath").waitFor();
+  assert.equal(await p.locator(".curveImportanceLine").count(),1);
+  await p.getByRole("button",{name:"Medios",exact:true}).click();
+  await p.getByRole("button",{name:"%",exact:true}).click();
+  assert.equal(await p.getByRole("button",{name:"%",exact:true}).getAttribute("aria-pressed"),"true");
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   // Long case: the documented day (before first press coverage) must be visible
   // at every viewport, and the full series must not overflow internally.
@@ -26,6 +29,9 @@ try {
   await p.getByRole('button',{name:'Ver cobertura'}).click();
   const chart=p.locator('.coverageChart');
   await chart.waitFor();
+  await chart.locator('.curvePath').waitFor();
+  assert.equal(await chart.locator('.curveImportanceLine').count(),1);
+  await chart.getByRole('button',{name:'Medios',exact:true}).click();
   assert.ok(await chart.locator('.coverageDay').count()>=36,'Missing dates in full timeline');
   await chart.locator('.coverageStartCard').click();
   assert.equal(await chart.locator('.coverageDay[data-day="2026-11-25"]').getAttribute('aria-pressed'),'true');

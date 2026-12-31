@@ -328,11 +328,11 @@
   },
   {
     "id": "actual-cobre",
-    "title": "Estados Unidos anuncia arancel al cobre refinado",
+    "title": "Arancel de Estados Unidos al cobre refinado: de la propuesta a la decisión",
     "short": "Arancel al cobre chileno",
     "category": "economia",
     "region": "Nacional",
-    "summary": "Estados Unidos anunció un arancel del 15% a las importaciones de cobre refinado desde el 1 de enero de 2027. El Gobierno de Chile manifestó preocupación y el sector minero evalúa el impacto sobre las exportaciones.",
+    "summary": "La propuesta de gravar el cobre refinado desde 2027 fue publicada en julio de 2025. La decisión definitiva llegó el 30 de diciembre de 2026 y establece una tasa del 15% desde el 1 de enero de 2027.",
     "image": "norte",
     "patterns": [
       "arancel",
@@ -394,6 +394,54 @@
         "title": "Sector minero chileno evalúa consecuencias",
         "link": "https://www.df.cl/empresas/mineria/las-reacciones-del-sector-minero-local-a-aranceles-de-trump-mala",
         "official": false
+      },
+      {
+        "source": "Casa Blanca",
+        "date": "2025-07-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Proclamación 10962 y recomendación de arancel al cobre refinado desde 2027",
+        "link": "https://www.whitehouse.gov/presidential-actions/2025/07/adjusting-imports-of-copper-into-the-united-states/",
+        "official": true
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2025-07-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Exclusión temporal del cobre refinado y posible gravamen desde 2027",
+        "link": "https://www.biobiochile.cl/noticias/economia/actualidad-economica/2025/07/30/confirman-que-arancel-de-trump-no-incluye-al-cobre-refinado-principal-exportacion-de-chile-a-eeuu.shtml",
+        "official": false
+      },
+      {
+        "source": "Emol",
+        "date": "2025-07-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Reacción de la industria minera a la exclusión temporal del cobre refinado",
+        "link": "https://www.emol.com/noticias/Economia/2025/07/30/1173636/cobre-industria-aranceles.html",
+        "official": false
+      },
+      {
+        "source": "Casa Blanca",
+        "date": "2026-12-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Proclamación que impone arancel de 15% al cobre refinado desde enero de 2027",
+        "link": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-actions-taken-to-adjust-imports-of-copper-into-the-united-states/",
+        "official": true
+      },
+      {
+        "source": "Reuters",
+        "date": "2026-12-31T15:00:00Z",
+        "dateOnly": true,
+        "title": "Alcance de los nuevos aranceles al cobre y proveedores de EE.UU.",
+        "link": "https://www.reuters.com/world/us/what-do-trumps-new-copper-tariffs-cover-who-supplies-us-2026-12-31/",
+        "official": false
+      },
+      {
+        "source": "Diario Financiero",
+        "date": "2025-07-30T15:00:00Z",
+        "dateOnly": true,
+        "title": "Exención temporal y recomendación de imponer gravamen al cobre refinado en 2027",
+        "link": "https://www.df.cl/df/se-salvo-chile-aranceles-de-50-al-cobre-no-incluiran-a-productos",
+        "official": false
       }
     ]
   },
@@ -454,11 +502,11 @@
   },
   {
     "id": "actual-kimun",
-    "title": "Veredicto del primer juicio del caso Convenios, arista Kimün",
+    "title": "Caso Convenios: investigación y juicio de la arista Kimün",
     "short": "Veredicto caso Convenios",
     "category": "justicia",
     "region": "Los Lagos",
-    "summary": "El Tribunal Oral en lo Penal de Puerto Montt declaró culpables a cuatro acusados y absolvió a dos en la arista Kimün. La causa investigó el desvío de $1.200 millones del Gobierno Regional de Los Lagos.",
+    "summary": "El caso salió a la luz en junio de 2023; el juicio oral comenzó el 23 de julio de 2026 y tuvo veredicto el 30 de diciembre. La investigación aborda el uso de recursos transferidos por el Gobierno Regional de Los Lagos a la Corporación Kimün.",
     "image": "sur",
     "patterns": [
       "kimun",
@@ -511,6 +559,150 @@
         "dateOnly": true,
         "title": "Seguimiento al veredicto por caso Kimün",
         "link": "https://puranoticia.pnt.cl/regiones/caso-kimun-tribunal-condena-a-diego-ancalao-por-lavado-de-activos-en",
+        "official": false
+      },
+      {
+        "source": "Meganoticias",
+        "date": "2023-06-27T15:00:00Z",
+        "dateOnly": true,
+        "title": "Investigación periodística sobre convenios del Gobierno Regional de Los Lagos, entre ellos Kimün",
+        "link": "https://www.meganoticias.cl/nacional/418131-patricio-vallespin-los-lagos-gore-fundaciones-mega-investiga-27-06-2023.html",
+        "official": false
+      },
+      {
+        "source": "The Clinic",
+        "date": "2023-06-29T15:00:00Z",
+        "dateOnly": true,
+        "title": "Fiscalía investiga convenios del GORE de Los Lagos con fundaciones, incluida Kimün",
+        "link": "https://www.theclinic.cl/2023/06/29/fiscalia-investigara-gobierno-regional-de-los-lagos-convenios-fundaciones/",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2023-06-29T15:00:00Z",
+        "dateOnly": true,
+        "title": "Fiscalía abre investigación por transferencias a fundaciones del GORE de Los Lagos",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2023/06/29/fiscalia-inicia-investigacion-en-gobierno-regional-de-los-lagos-por-transferencias-a-fundaciones.shtml",
+        "official": false
+      },
+      {
+        "source": "Cooperativa",
+        "date": "2023-06-29T15:00:00Z",
+        "dateOnly": true,
+        "title": "Investigación de oficio por transferencias a fundaciones del GORE de Los Lagos",
+        "link": "https://cooperativa.cl/noticias/pais/judicial/ministerio-publico/fiscalia-abrio-investigacion-de-oficio-por-transferencias-desde-gobierno/2023-06-29/152001.html",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2023-07-17T15:00:00Z",
+        "dateOnly": true,
+        "title": "Gobierno Regional pone término anticipado al convenio con Kimün",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2023/07/17/gore-de-los-lagos-pone-fin-adelantado-a-convenio-con-la-corporacion-kimun-por-incumplimientos.shtml",
+        "official": false
+      },
+      {
+        "source": "Meganoticias",
+        "date": "2023-07-18T15:00:00Z",
+        "dateOnly": true,
+        "title": "GORE pone término al convenio por incumplimientos de Kimün",
+        "link": "https://www.meganoticias.cl/amp/nacional/420091-convenios-gobernacion-los-lagos-corporacion-kimun-18-07-2023.html",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2023-07-25T15:00:00Z",
+        "dateOnly": true,
+        "title": "Corporación Kimün apela al término del convenio",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2023/07/25/kimun-apela-al-termino-anticipado-de-convenio-ejecutado-por-gore-los-lagos-tras-incumplimientos.shtml",
+        "official": false
+      },
+      {
+        "source": "CIPER Chile",
+        "date": "2023-08-05T15:00:00Z",
+        "dateOnly": true,
+        "title": "Reportaje sobre las transferencias y la detención de Diego Ancalao",
+        "link": "https://www.ciperchile.cl/2023/08/05/la-trama-del-millonario-convenio-que-termino-con-la-detencion-del-excandidato-presidencial-de-la-lista-del-pueblo/",
+        "official": false
+      },
+      {
+        "source": "Emol",
+        "date": "2023-08-05T15:00:00Z",
+        "dateOnly": true,
+        "title": "Antecedentes del caso Convenios en Los Lagos y prisión preventiva de Ancalao",
+        "link": "https://www.emol.com/noticias/Nacional/2023/08/05/1103251/antecedentes-caso-convenios-lagos-ancalao.html",
+        "official": false
+      },
+      {
+        "source": "CDE",
+        "date": "2023-08-10T15:00:00Z",
+        "dateOnly": true,
+        "title": "Acuerdo de presentar querella por convenio Kimün",
+        "link": "https://www.cde.cl/cde-decide-querellarse-por-irregularidades-en-convenio-suscrito-entre-el-gore-de-los-lagos-y-corporacion-kimun/154/",
+        "official": true
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2023-08-10T15:00:00Z",
+        "dateOnly": true,
+        "title": "CDE anuncia querella por fraude al fisco",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2023/08/10/caso-convenio-en-los-lagos-cde-presenta-querella-contra-ancalao-y-huincahue-por-fraude-al-fisco.shtml",
+        "official": false
+      },
+      {
+        "source": "T13",
+        "date": "2023-08-10T15:00:00Z",
+        "dateOnly": true,
+        "title": "CDE anuncia querella por irregularidades del convenio Kimün",
+        "link": "https://www.t13.cl/noticia/politica/cde-se-querellara-por-irregularidades-convenio-gobierno-regional-lagos-kimun-10-8-2023",
+        "official": false
+      },
+      {
+        "source": "Cooperativa",
+        "date": "2023-08-10T15:00:00Z",
+        "dateOnly": true,
+        "title": "Querella del CDE por fraude al fisco",
+        "link": "https://www.cooperativa.cl/noticias/pais/judicial/denuncias-de-corrupcion/cde-se-querellara-contra-diego-ancalao-y-jaime-huincahue-por-fraude-al/2023-08-10/184525.html",
+        "official": false
+      },
+      {
+        "source": "BioBioChile",
+        "date": "2025-08-22T15:00:00Z",
+        "dateOnly": true,
+        "title": "Fiscalía cierra la investigación Kimün",
+        "link": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2025/08/22/amp/caso-convenios-fiscalia-cierra-investigacion-de-arista-kimun-que-tiene-a-6-personas-imputadas.shtml",
+        "official": false
+      },
+      {
+        "source": "Diario Los Lagos",
+        "date": "2026-07-23T15:00:00Z",
+        "dateOnly": true,
+        "title": "Comienza juicio oral de la arista Kimün",
+        "link": "https://diarioloslagos.cl/2026/07/23/inician-juicio-oral-por-la-arista-kimun-del-caso-convenios-en-puerto-montt-imputan-estafa-por-1-200-millones-al-gobierno-regional/",
+        "official": false
+      },
+      {
+        "source": "SoyChile",
+        "date": "2026-10-13T15:00:00Z",
+        "dateOnly": true,
+        "title": "Declaración del exgobernador en juicio Kimün",
+        "link": "https://soychile.cl/Puerto-Montt/Sociedad/2026/10/13/968469/caso-kimn-declaracion-vallespin-juicio.html",
+        "official": false
+      },
+      {
+        "source": "SoyChile",
+        "date": "2026-10-26T15:00:00Z",
+        "dateOnly": true,
+        "title": "Tres meses del juicio Kimün",
+        "link": "https://www.soychile.cl/Puerto-Montt/Sociedad/2026/10/26/970179/tres-meses-juicio-kimn.html",
+        "official": false
+      },
+      {
+        "source": "SoyChile",
+        "date": "2026-12-14T15:00:00Z",
+        "dateOnly": true,
+        "title": "Juicio Kimün entra a su etapa final",
+        "link": "https://www.soychile.cl/Puerto-Montt/Sociedad/2026/12/14/976097/veredicto-caso-kimn-fin-ano.html",
         "official": false
       }
     ]
