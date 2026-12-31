@@ -1,13 +1,13 @@
 import robotsParser from 'robots-parser';
 import { XMLParser } from 'fast-xml-parser';
 import type { FeedKind, SourceDefinition } from '../shared/types';
+import { articlePhotoUrl } from '../shared/story-photos.ts';
 import {
   canonicalizeUrl,
   cleanText,
   cleanTitle,
   cleanUrl,
   dateFromUrl,
-  extractImageFromHtml,
   parseDateValue,
 } from './nlp.ts';
 
@@ -252,28 +252,33 @@ function extractRssLink(item: Record<string, unknown>, base: string): string | n
   return null;
 }
 
-function extractRssImage(item: Record<string, unknown>, rawHtml: string, base: string): string | null {
-  const candidates: string[] = [];
-  for (const enclosure of toArray(item.enclosure)) {
-    const url = attr(enclosure, 'url');
-    const type = attr(enclosure, 'type');
-    if (url && (type.startsWith('image/') || isImageUrl(url) || !type)) candidates.push(url);
+function extractRssImage(item: Record<string, unknown>, base: string): string | null {
+  const candidates: Array<{url:string;caption?:string}> = [];
+  for(const enclosure of toArray(item.enclosure)){
+    const url=attr(enclosure,'url'),type=attr(enclosure,'type');
+    if(url&&(type.startsWith('image/')||isImageUrl(url)))candidates.push({url});
   }
-  for (const media of [...toArray(item['media:content']), ...toArray(item['media:thumbnail'])]) {
-    const url = attr(media, 'url');
-    if (url) candidates.push(url);
-  }
-  for (const key of ['media:group', 'image', 'itunes:image', 'media:thumbnail']) {
-    for (const entry of toArray(item[key])) {
-      const url = attr(entry, 'href') || attr(entry, 'url') || asText(entry);
-      if (url) candidates.push(url);
+  const mediaEntries=[...toArray(item['media:content']),...toArray(item['media:thumbnail'])];
+  for(const group of toArray(item['media:group'])){
+    if(group&&typeof group==='object'){
+      const g=group as Record<string,unknown>;
+      mediaEntries.push(...toArray(g['media:content']),...toArray(g['media:thumbnail']));
     }
   }
-  for (const raw of candidates) {
-    const cleaned = cleanUrl(raw, base);
-    if (cleaned && isImageUrl(cleaned)) return cleaned;
+  for(const media of mediaEntries){
+    const url=attr(media,'url');
+    const caption=media&&typeof media==='object'?asText((media as Record<string,unknown>)['media:description'])||asText((media as Record<string,unknown>)['media:title']):'';
+    if(url)candidates.push({url,caption});
   }
-  return extractImageFromHtml(rawHtml, base);
+  for(const entry of toArray(item.image)){
+    const url=attr(entry,'href')||attr(entry,'url')||asText(entry);
+    if(url)candidates.push({url});
+  }
+  for(const candidate of candidates){
+    const cleaned=articlePhotoUrl(cleanUrl(candidate.url,base),undefined,candidate.caption);
+    if(cleaned&&isImageUrl(cleaned))return cleaned;
+  }
+  return null;
 }
 
 export function parseFeed(xml: string, source: SourceDefinition): RawItem[] {
@@ -306,7 +311,6 @@ export function parseFeed(xml: string, source: SourceDefinition): RawItem[] {
 
     const rawDescription = asText(item.description) || asText(item.summary);
     const rawContent = asText(item['content:encoded']) || asText(item.content);
-    const rawHtml = `${rawDescription} ${rawContent}`;
     let summary = cleanText(rawDescription, 700);
     if (summary.length < 40) summary = cleanText(rawContent, 700);
 
@@ -334,7 +338,7 @@ export function parseFeed(xml: string, source: SourceDefinition): RawItem[] {
       summary,
       url,
       canonicalUrl: canonicalizeUrl(url),
-      imageUrl: extractRssImage(item, rawHtml, url),
+      imageUrl: extractRssImage(item, url),
       publishedAt,
       author: authorRaw || null,
       categories,
@@ -364,7 +368,7 @@ export function parseNewsSitemap(xml: string, source: SourceDefinition): RawItem
     const image = entry.image as Record<string, unknown> | Array<Record<string, unknown>> | undefined;
     const imageEntries = toArray(image);
     const imageLoc =
-      imageEntries.map((img) => cleanUrl(asText(img?.loc), loc)).find((u): u is string => Boolean(u)) ?? null;
+      imageEntries.map((img) => articlePhotoUrl(cleanUrl(asText(img?.loc), loc), undefined, asText(img?.caption) || asText(img?.title))).find((u): u is string => Boolean(u)) ?? null;
     const title = cleanTitle(asText(news.title) || asText(entry.title) || asText(imageEntries[0]?.title));
     if (!title || title.length < 8) continue;
     const publishedAt =
@@ -581,23 +585,21 @@ export function parseArticleHtml(html: string, url: string, source: SourceDefini
   const publishedAt = parseDateValue(publishedRaw) ?? dateFromUrl(url);
 
   const imageCandidates = [
-    meta.get('og:image'),
     meta.get('og:image:secure_url'),
+    meta.get('og:image'),
     meta.get('og:image:url'),
     meta.get('twitter:image'),
     meta.get('twitter:image:src'),
-    jsonLd ? jsonLdImage(jsonLd.image) : null,
-    meta.get('image'),
+    jsonLd && /article|blogposting/i.test(asText(jsonLd['@type'])) ? jsonLdImage(jsonLd.image) : null,
   ];
   let imageUrl: string | null = null;
   for (const candidate of imageCandidates) {
-    const cleaned = cleanUrl(candidate, url);
-    if (cleaned) {
+    const cleaned = articlePhotoUrl(cleanUrl(candidate, url), undefined, meta.get('og:image:alt') || meta.get('twitter:image:alt'));
+    if (cleaned && isImageUrl(cleaned)) {
       imageUrl = cleaned;
       break;
     }
   }
-  if (!imageUrl) imageUrl = extractImageFromHtml(html.slice(0, 300000), url);
 
   const authorRaw = [
     jsonLd ? jsonLdName(jsonLd.author) : '',
@@ -641,7 +643,7 @@ export function mergeHydrated(base: RawItem | null, meta: HydratedMeta, url: str
     summary: base?.summary && base.summary.length >= 40 ? base.summary : meta.summary || base?.summary || '',
     url: finalUrl,
     canonicalUrl: canonicalizeUrl(finalUrl),
-    imageUrl: base?.imageUrl ?? meta.imageUrl,
+    imageUrl: articlePhotoUrl(base?.imageUrl) ?? articlePhotoUrl(meta.imageUrl),
     publishedAt,
     author: base?.author ?? meta.author,
     categories: [...new Set([...(base?.categories ?? []), ...meta.categories])],

@@ -1543,3 +1543,14 @@ body{margin:0;background:var(--back);}
 .thumbScore{font-size:11px;opacity:.9;margin-left:5px;letter-spacing:0}.thumbnail.selected .thumbScore{color:inherit}
 
 .sourceStatusFilter{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.sourceStatusFilter button{border:var(--border);border-radius:7px;padding:6px 10px;font-size:12px;background:var(--card)}.sourceStatusFilter button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+
+
+/* A missing article photograph is intentionally a neutral surface, never a stock picture. */
+.storyPhotoBlank{display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#172a34,#0b151e);color:#b5c9d0;text-align:center}
+.storyPhotoBlank>span{font:600 10px/1.2 var(--font);letter-spacing:0;max-width:95%;padding:4px}
+.scene.storyPhotoBlank{background:radial-gradient(ellipse at 77% 30%,#223b46,#0b151e 75%)}
+.scene.storyPhotoBlank>span{display:none}
+.thumbnail .storyPhotoBlank{position:absolute;inset:0;border-radius:inherit;z-index:-2}
+.thumbnail .storyPhotoBlank>span{display:none}
+.storyResultPhoto.storyPhotoBlank{width:85px;aspect-ratio:1.35;flex-shrink:0;border-radius:9px}
+.credit:link,.credit:visited{color:#c7cfd5}

@@ -9,6 +9,7 @@ import {
 import { type SqlDb, parseJsonArray } from './db';
 import { cleanTitle, hashId, isoNow, slugify, stripDiacritics, truncate } from './nlp';
 import { fetchSourceItems, type RawItem } from './parsers';
+import { articlePhotoUrl } from '../shared/story-photos';
 import {
   buildArticleVector,
   buildProfile,
@@ -825,6 +826,8 @@ export async function runIngest(options: IngestOptions): Promise<IngestOutcome> 
   let itemsNew = 0;
   let itemsDuplicate = 0;
   let classificationExcluded = 0;
+  // Existing meta table persists provenance without a schema change. Only photos observed by the current article-specific parser qualify.
+  const confirmedPhotos = new Map<string,string>();
 
   const exclude = (reason: string) => {
     exclusionReasons[reason] = (exclusionReasons[reason] ?? 0) + 1;
@@ -837,11 +840,13 @@ export async function runIngest(options: IngestOptions): Promise<IngestOutcome> 
 
     // Duplicados exactos dentro de la misma fuente.
     const tHash = titleHash(item.title);
-    const existing = await db.first<{ id: string; event_id: string }>(
-      `SELECT id, event_id FROM articles WHERE source_id = ? AND (canonical_url = ? OR title_hash = ?) LIMIT 1`,
+    const existing = await db.first<{ id: string; event_id: string; canonical_url:string }>(
+      `SELECT id, event_id, canonical_url FROM articles WHERE source_id = ? AND (canonical_url = ? OR title_hash = ?) LIMIT 1`,
       [item.sourceId, item.canonicalUrl, tHash],
     );
     if (existing) {
+      const photo=articlePhotoUrl(item.imageUrl);
+      if(photo&&existing.canonical_url===item.canonicalUrl)confirmedPhotos.set(existing.id,photo);
       itemsDuplicate += 1;
       continue;
     }
@@ -936,8 +941,18 @@ export async function runIngest(options: IngestOptions): Promise<IngestOutcome> 
       if (isNewEvent) touchedCreated.delete(eventId);
       continue;
     }
+    const photo=articlePhotoUrl(item.imageUrl);
+    if(photo)confirmedPhotos.set(articleId,photo);
     itemsNew += 1;
     if (!isNewEvent) touchedExisting.add(eventId);
+  }
+
+  const photoEntries=[...confirmedPhotos];
+  for(let offset=0;offset<photoEntries.length;offset+=40){
+    const page=photoEntries.slice(offset,offset+40);
+    await db.run('INSERT INTO meta (key,value) VALUES '+page.map(()=>'(?,?)').join(',')+
+      ' ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE meta.value IS NOT excluded.value',
+      page.flatMap(([id,url])=>['article-photo:'+id,url]));
   }
 
   // 4.a) Persistir los perfiles acumulados en memoria para que la consolidación compare el estado real.

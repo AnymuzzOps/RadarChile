@@ -1,4 +1,6 @@
 import { asset, readEdition } from './assets'
+import { StoryImage } from './story-image'
+import { displayStoryPhoto } from '../shared/story-photos'
 import { useState, useRef, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -55,6 +57,7 @@ function App({ data: initial }: { data: Edition }) {
   const cover = data.cover.map((id) => data.stories.find((s) => s.id === id)!)
   const [id, select] = useState(currentId() || cover[0].id)
   const story = data.stories.find((s) => s.id === id) || cover[0]
+  const photo=displayStoryPhoto(story)
   const dateInsight=coverageInsight(story.id,story.articles,story.origin==='Kimün',story.eventStart)
   const idx = cover.indexOf(story)
   const isArchive = Boolean(window.radarArchive) || story.origin === 'Kimün' || Date.parse(story.updated)<Date.now()-7*86400000
@@ -211,12 +214,7 @@ function App({ data: initial }: { data: Edition }) {
             if (Math.abs(dx) > 75) shift(dx > 0 ? 1 : -1)
           }}
         >
-          <img
-            className={'scene ' + story.image}
-            key={story.image}
-            src={asset('/' + story.image + '.webp')}
-            alt={story.credit || 'Fotografía referencial'}
-          />
+          <StoryImage key={story.id} story={story} className="scene" eager/>
           <div className="shade" />
           <div className="wrap heroInner">
             <div className="mission">
@@ -291,17 +289,9 @@ function App({ data: initial }: { data: Edition }) {
                   {two(cover.length)}
                 </div>
                 <div className="railTools">
-                  <button
-                    className="credit"
-                    onClick={() => {
-                      open('Metodología')
-                      setTimeout(() => dialog.current?.scrollTo(0, dialog.current.scrollHeight), 70)
-                    }}
-                  >
-                    <Photo size={14} />
-                    <span className="wideCredit">Foto referencial · {story.credit?.split(' · ')[0]}</span>
-                    <span className="shortCredit">Foto referencial</span>
-                  </button>
+                  {photo ? <a className="credit" href={photo.articleUrl} target="_blank" rel="noopener noreferrer" title={'Ver publicación original: '+photo.title}>
+                    <Photo size={14}/><span className="wideCredit">Imagen de la publicación · {photo.source}</span><span className="shortCredit">Foto · {photo.source}</span>
+                  </a> : <span className="credit"><Photo size={14}/><span>Sin foto verificada</span></span>}
                   <button
                     className="quiet icon"
                     aria-label={paused ? 'Reproducir' : 'Pausar'}
@@ -332,7 +322,7 @@ function App({ data: initial }: { data: Edition }) {
                     aria-pressed={story.id === s.id}
                     onClick={() => choose(s)}
                   >
-                    <img src={asset('/' + s.image + '.webp')} alt="" />
+                    <StoryImage story={s} className="storyThumbPhoto" />
                     <span>{two(i + 1)} <small className="thumbScore">{s.score}/100</small></span>
                     <strong>{s.short}</strong>
                   </button>
@@ -424,7 +414,7 @@ function App({ data: initial }: { data: Edition }) {
               {results.map((s) => (
                 <div key={s.id} className="result">
                   <button onClick={() => choose(s, 0)}>
-                    <img src={asset('/' + s.image + '.webp')} alt="" />
+                    <StoryImage story={s} className="storyResultPhoto" />
                     <div>
                       <small>
                         {s.category} · {s.region}
@@ -536,18 +526,8 @@ function App({ data: initial }: { data: Edition }) {
                 enlazadas. El motor combina similitud textual y entidades para agrupar publicaciones. Las fichas automáticas son provisionales; verifica siempre los enlaces originales.
               </p>
               <h3>Imágenes</h3>
-              <p>Fotografía de contexto. No documenta este acontecimiento ni indica su ubicación.</p>
-              <a className="link" href={story.original} target="_blank" rel="noreferrer">
-                {story.credit} ↗
-              </a>
-              <br />
-              <a className="link" href={story.license} target="_blank" rel="noreferrer">
-                Licencia · {story.license?.includes('unsplash') ? 'Unsplash' : 'CC0'} ↗
-              </a>
-              {' · '}
-              <a className="link" href={story.attribution} target="_blank" rel="noreferrer">
-                Créditos de distribución ↗
-              </a>
+              <p>Se muestra una imagen publicada por un medio en una nota vinculada al acontecimiento. RadarChile conserva su enlace y atribución; la imagen no constituye por sí sola una verificación independiente del lugar o de la fecha.</p>
+              {photo ? <a className="link" href={photo.articleUrl} target="_blank" rel="noopener noreferrer">Publicación original · {photo.source} <ExternalLink size={16}/></a> : <p>Sin foto verificada. No se muestran fotos de archivo ni paisajes de referencia.</p>}
             </div>
           )}
         </div>
