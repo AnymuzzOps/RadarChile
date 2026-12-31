@@ -169,15 +169,10 @@ function App({ data: initial }: { data: Edition }) {
   )
   const nav = (
     <>
-      {sections.map((n, i) => (
-        <button
-          className={(inHero ? 0 : section) === i ? 'current' : ''}
-          key={n}
-          onClick={() => navigate(i)}
-        >
-          {n}
-        </button>
-      ))}
+      <button className={inHero?'current':''} onClick={()=>navigate(0)}>Portada</button>
+      <a href="/ranking">Ranking</a>
+      <a href="/observatorio">Observatorio</a>
+      <a href="/fuentes">Fuentes</a>
       <button onClick={() => open('Metodología')}>Metodología</button>
     </>
   )
