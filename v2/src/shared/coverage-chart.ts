@@ -34,3 +34,23 @@ export function coverageByDay(articles:Pick<Article,'source'|'date'|'link'|'offi
   const peak=days.reduce<(typeof days)[number]|null>((best,d)=>d.total>0&&(!best||d.total>best.total)?d:best,null);
   return {days,peak,totals:[...totals].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'es'))};
 }
+
+/** Preserve the complete chronological domain, but group long histories into
+ * readable weekly/monthly buckets. Exact day counts and the daily peak remain
+ * available separately; every bucket contains its own day records. */
+export function coveragePeriods(days:ReturnType<typeof coverageByDay>['days']){
+ const unit=days.length>365?'mes':days.length>90?'semana':'día';
+ const groups=new Map<string,typeof days>();
+ for(const day of days){
+   const date=new Date(day.day+'T00:00:00Z');
+   if(unit==='semana')date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));
+   const key=unit==='mes'?day.day.slice(0,7):unit==='semana'?date.toISOString().slice(0,10):day.day;
+   groups.set(key,[...(groups.get(key)??[]),day]);
+ }
+ return {unit,periods:[...groups.values()].map(group=>{
+  const sources=new Map<string,number>();
+  for(const d of group)for(const s of d.sources)sources.set(s.name,(sources.get(s.name)??0)+s.count);
+  const best=group.reduce((a,b)=>b.total>a.total?b:a);
+  return {day:group[0].day,end:group.at(-1)!.day,days:group,selectDay:best.day,total:group.reduce((a,d)=>a+d.total,0),sources:[...sources].map(([name,count])=>({name,count}))};
+ })};
+}

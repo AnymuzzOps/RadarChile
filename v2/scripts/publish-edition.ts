@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { normalizeParams, type SqlDb } from '../src/worker/db';
 import { runIngest } from '../src/worker/ingest';
 import { getEdition } from '../src/worker/edition';
-import { ANALYSIS_WINDOW_DAYS } from '../src/shared/sources';
+import { enrichHistoricalCoverage } from '../src/worker/historical-backfill';
 
 async function main(){
  mkdirSync('.radar-state',{recursive:true});
@@ -17,9 +17,10 @@ async function main(){
      async run(q:string,p:unknown[]=[]){return {changes:Number(sql.prepare(q).run(...normalizeParams(p)).changes)};}
    };
    const now=new Date();
-   const outcome=await runIngest({db,trigger:'local',full:true,now,maxAgeDays:ANALYSIS_WINDOW_DAYS,hydrationBudget:250,sitemapHydrationLimit:18,rssHydrationLimit:3,fetchConcurrency:4,onProgress:console.log});
+   const outcome=await runIngest({db,trigger:'local',full:true,now,maxAgeDays:30,hydrationBudget:250,sitemapHydrationLimit:18,rssHydrationLimit:3,fetchConcurrency:4,onProgress:console.log});
    if(outcome.run.sourcesOk===0)throw Error('No hubo consultas exitosas: se conserva la edición anterior.');
    const edition=await getEdition(db,now,true,60,true);
+   await enrichHistoricalCoverage(db,edition,now);
    if(!edition.stories.some(s=>s.automatic||s.articles.some(a=>a.observed)))throw Error('Sin acontecimientos automáticos: se conserva la edición anterior.');
    if(edition.cover.length!==5)throw Error('Portada incompleta.');
    let body=JSON.stringify(edition);

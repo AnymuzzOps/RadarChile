@@ -26,6 +26,6 @@ export function CoverageInsight({id,articles,archive=false,eventStart}:{id:strin
     <div><small>Pico de cobertura observado</small><strong>{insight.peak?formatDay(insight.peak.day):'Sin registro'}</strong>{insight.peak&&<span>{insight.peak.total} {insight.peak.total===1?'publicación':'publicaciones'}{insight.tied.length>1?' · máximo compartido':''}</span>}</div>
   </div>
   <p>{insight.paragraphs[variant??0]}</p>
-  <small className="radarInsightCaveat">{archive?'Las marcas de archivo pueden corresponder a la lectura de las notas. ':'Las fechas corresponden a publicaciones de la muestra. '}No demuestra que otros medios no informaran antes.</small>
+  <small className="radarInsightCaveat">{archive?'Las marcas de archivo pueden corresponder a la lectura de las notas. ':'Las fechas corresponden a publicaciones de la muestra. '}La reconstrucción histórica es parcial: una fecha sin registros no demuestra ausencia de cobertura ni permite afirmar que un medio informó tarde.</small>
  </section>;
 }

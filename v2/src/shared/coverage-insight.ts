@@ -28,8 +28,8 @@ export function coverageInsight(id:string,articles:InsightArticle[],archive=fals
   const firstLink=first?articles.find(a=>!a.official&&a.link.startsWith("https://")&&Number.isFinite(Date.parse(a.date))&&localDay(a.date)===first.day)?.link:undefined;
   const tied=peak?days.filter(d=>d.total===peak.total):[];
   const names=(a:string[])=>a.length>3?a.slice(0,3).join(', ')+' y '+(a.length-3)+' más':listFormatter.format(a);
-  const startText=start?`El inicio documentado del acontecimiento fue el ${formatDay(start.day)}.`:'RadarChile no ha verificado la fecha exacta del hecho.';
-  const firstText=first?`La primera ${archive?'marca de prensa en el archivo':'publicación de prensa registrada'} en esta muestra es del ${formatDay(first.day)}, con ${names(first.names)}.`:'No hay publicaciones de prensa fechadas en la muestra.';
+  const startText=start?`El primer hito documentado fue el ${formatDay(start.day)} (${start.label}).`:'RadarChile no ha verificado la fecha exacta del hecho.';
+  const firstText=first?`La primera ${archive?'marca de prensa en el archivo':'publicación de prensa localizada'} en esta muestra es del ${formatDay(first.day)}, con ${names(first.names)}.`:'No hay publicaciones de prensa fechadas en la muestra.';
   const between=later.length?`La primera nota registrada de ${later.map(g=>`${names(g.names)} es del ${formatDay(g.day)}`).join('; la de ')}.`:'';
   const peakText=peak?(tied.length>1?`El máximo diario observado fue de ${peak.total} ${plural(peak.total)}, en ${tied.length} días empatados (el primero, ${formatDay(peak.day)}).`:`El pico observado fue el ${formatDay(peak.day)}, con ${peak.total} ${plural(peak.total)}.`):'Todavía no hay un pico de cobertura de prensa.';
   const gap=start&&first&&daysBetween(start.day,first.day)>=0?daysBetween(start.day,first.day):null;
@@ -39,7 +39,7 @@ export function coverageInsight(id:string,articles:InsightArticle[],archive=fals
   ];
   // The key changes whenever narrative facts change. It is for matching cached AI wording,
   // not authentication. Include dates/names/counts, and no article text.
-  const fingerprint=JSON.stringify([id,archive,start?.day,first,later,peak?.day,peak?.total,tied.length]);
+  const fingerprint=JSON.stringify([id,archive,start?.day,start?.label,first,later,peak?.day,peak?.total,tied.length]);
   return {start,first,later,peak,tied,paragraphs,fingerprint,gap,archive,firstLink};
 }
 

@@ -1,4 +1,4 @@
-import { stripDiacritics } from './nlp';
+import { stripDiacritics } from './nlp.ts';
 
 export type SparseVector = Record<string, number>;
 
