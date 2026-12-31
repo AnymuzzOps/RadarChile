@@ -37,6 +37,8 @@ import { EditionPage } from './edition-page'
 import { Ranking } from './ranking'
 import { Observatory } from './observatory'
 import { SourcesPage } from './sources-page'
+import { AlertsPage } from './alerts-page'
+import { coverageAlerts } from '../shared/media-audit'
 import { publicSection, publicSections, type PublicSection } from './routes'
 
 type Panel = 'Buscar' | 'Guardados' | 'Fuentes' | 'Metodología' | 'Menú' | 'Compartir' | 'Prioridad'
@@ -248,7 +250,8 @@ function App({ data: initial }: { data: Edition }) {
           ].join(' '),
         ).includes(words(query.trim())),
   )
-  const nav = publicSections.map(page=><a key={page.id} href={page.href} className={route.section===page.id?'current':''} aria-current={route.section===page.id?'page':undefined}>{page.label}</a>)
+  const activeAlerts=coverageAlerts(data,'cover').alertCases
+  const nav = publicSections.map(page=><a key={page.id} href={page.href} className={(route.section===page.id?'current':'')+(page.id==='alertas'?' navAlerts':'')} aria-current={route.section===page.id?'page':undefined} aria-label={page.label}>{page.label}{page.id==='alertas'&&activeAlerts>0&&<span className="navAlertsCount" aria-hidden="true">{activeAlerts}</span>}</a>)
   return (
     <>
       <header className="solid appHeader">
@@ -415,6 +418,7 @@ function App({ data: initial }: { data: Edition }) {
       </main>:<EditionPage title={activePage.title} subtitle={activePage.subtitle} edition={data} error={error} loading={loading} refresh={()=>void refresh()}>
         {route.section==='ranking'&&<Ranking key={route.href} edition={data}/>}
         {route.section==='observatorio'&&<Observatory key={route.href} edition={data}/>}
+        {route.section==='alertas'&&<AlertsPage key={route.href} edition={data}/>}
         {route.section==='fuentes'&&<SourcesPage edition={data}/>}
         {route.section==='metodologia'&&<div className="prose">
               <h3>Qué medimos</h3>

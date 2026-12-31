@@ -50,6 +50,13 @@ try{
   await page.goBack();await page.waitForURL(selectedUrl);await page.locator('.editionObsSelected').waitFor();await sameHeader();
   assert.equal(await page.locator('.editionObservatoryCard').last().getAttribute('aria-pressed'),'true','La selección del caso no persistió en Atrás');
   await page.goForward();await page.getByRole('heading',{name:'Fuentes y medios',exact:true}).waitFor();await sameHeader();
+  await nav('Alertas','/alertas','Alertas de cobertura');
+  await page.getByRole('group',{name:'Vista de alertas'}).waitFor();
+  assert.equal(await page.locator('.alertCase').count(),5,'Las alertas deben mostrar las cinco noticias y su estado');
+  await page.getByRole('button',{name:'Por medio',exact:true}).click();
+  await page.locator('.alertByMedia').waitFor();await sameHeader();
+  await page.getByRole('button',{name:'Por noticia',exact:true}).click();
+  await page.locator('.alertCase').first().waitFor();
   await nav('Metodología','/metodologia','Cómo medimos la cobertura mediática');
   await nav('Portada','/','Las 5 noticias clave de Chile');
   assert.equal(editions,firstRequestCount,'Se descargó una edición por cada ruta');
@@ -63,6 +70,30 @@ try{
  await deep.locator('header nav').getByRole('link',{name:'Portada',exact:true}).click();
  await deep.getByRole('heading',{name:'Las 5 noticias clave de Chile'}).waitFor();
  assert.equal(await deep.evaluate(()=>document.querySelector('header')===window.__directHeader),true);
+ // Exercise a real alert card with controlled evidence in the browser, including
+ // the critical distinction between a successful query and an inaccessible feed.
+ const fixture=(await (await deep.request.get(base+'/api/edition')).json());
+ const clock=Date.now(),iso=(minutes)=>new Date(clock-minutes*60000).toISOString();
+ const activeId=fixture.cover[0],activeStory=fixture.stories.find(s=>s.id===activeId);
+ activeStory.origin='RadarChile';activeStory.score=80;activeStory.region='Nacional';
+ activeStory.publicInterest={level:'direct',area:'salud, ambiente o emergencia',reason:'Alerta comprobada'};
+ activeStory.updated=iso(420);activeStory.articles=[
+  {ref:'official',source:'Ministerio de Salud',title:'Alerta alimentaria',date:iso(600),link:'https://example.test/alerta',official:true},
+  {ref:'a',source:'BioBioChile',title:'Alerta informada',date:iso(480),link:'https://example.test/a'},
+  {ref:'b',source:'Cooperativa',title:'Alerta informada',date:iso(420),link:'https://example.test/b'}
+ ];
+ fixture.lastIngestAt=iso(1);fixture.cut=iso(1);fixture.channels=fixture.channels.map(s=>s.name==='T13'?{...s,status:'ok',checked:iso(5),success:iso(5),fetched:10}:s.name==='Emol'?{...s,status:'error',checked:iso(5),success:null,error:'HTTP 403',fetched:0}:{...s,status:'pending',checked:null,success:null,fetched:0});
  await deep.close();
+ const ap=await browser.newPage({viewport:{width:1200,height:900}});
+ await ap.route('**/api/edition',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(fixture)}));
+ await ap.goto(base+'/alertas');await ap.getByRole('heading',{name:'Alertas de cobertura',exact:true}).waitFor();
+ const alert=ap.locator('.alertCase[data-story-id="'+activeId+'"]');await alert.waitFor();
+ assert.match(await alert.locator('.alertMissing').innerText(),/T13/);
+ assert.doesNotMatch(await alert.locator('.alertMissing').innerText(),/Emol/);
+ assert.match(await alert.locator('.alertUnknownRows').textContent(),/Emol/);
+ await ap.getByRole('button',{name:'Por medio',exact:true}).click();
+ assert.match(await ap.locator('.alertByMedia').innerText(),/T13/);
+ assert.doesNotMatch(await ap.locator('.alertByMedia').innerText(),/Emol/);
+ await ap.close();
  console.log('SPA verificada: header idéntico, sin recargas, una edición, menú móvil, enlaces profundos y Atrás/Adelante.');
 }finally{await browser.close()}

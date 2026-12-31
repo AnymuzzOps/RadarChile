@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {ArrowUpRight,ChevronDown} from 'lucide-react';
+import {ArrowUpRight,ChevronDown,AlertTriangle} from 'lucide-react';
 import type {Edition,Story} from '../shared/edition';
 import {mediaAudit,compareMedia,type AuditState} from '../shared/media-audit';
 import {formatDay} from '../shared/coverage-insight';
@@ -15,9 +15,10 @@ export function CoverageGaps({story,edition}:{story:Story;edition:Edition}){
  return <section className="coverageGaps" aria-label="Alertas de seguimiento de medios">
   <div className="coverageGapsHead"><div><span className="coverageGapsKicker">VIGILANCIA CIUDADANA</span><h3>¿Qué medios requieren seguimiento?</h3><p>Compara cuándo aparece la primera publicación localizada de cada medio.</p></div><span className={'coverageAuditFlag '+(audit.reviewReady?'isReady':'')}>{audit.reviewReady?'Seguimiento evaluable':'Aún no evaluable'}</span></div>
   <div className="coverageGapTabs" role="group" aria-label="Filtrar seguimiento por medio">{groups.map(state=><button type="button" key={state} className={'coverageGapTab '+state} aria-pressed={filter===state} onClick={()=>setFilter(state)}><small>{labels[state]}</small><b>{audit.counts[state]}</b></button>)}</div>
-  {filter==='review'&&<p className="coverageAuditHint">{audit.reviewReady?'Medios pertinentes con consulta vigente y registros disponibles donde no se localizó una coincidencia del caso.':'La alerta exige relevancia ≥60/100, tres medios con cobertura reciente y al menos 24 horas de seguimiento. Todavía no se cumple.'}</p>}
+  {filter==='review'&&<p className="coverageAuditHint">{audit.reviewReady?'Medios pertinentes con consulta vigente y registros disponibles donde no se localizó una coincidencia del caso.':'La alerta exige relevancia, corroboración, un plazo de '+audit.thresholdHours+' horas y una consulta vigente posterior. Todavía no se cumple.'}</p>}
   {filter==='early'||filter==='later'?<p className="coverageAuditHint">Comparación desde {audit.firstDay?formatDay(audit.firstDay):'el primer registro'}. No mide demoras reales de publicación fuera de la muestra.</p>:null}
   {!rows.length?<div className="coverageAuditEmpty">No hay medios en esta categoría.</div>:<div className="coverageAuditRows">{rows.map(row=><div className={'coverageAuditRow '+row.state} key={row.name}><span className="coverageAuditName"><i/><div><strong>{row.name}</strong><small>{row.reason}</small></div></span><div className="coverageAuditValue">{row.firstDay?<><b>{formatDay(row.firstDay)}</b><small>{row.delayDays===0?'Mismo día':'+'+row.delayDays+' día'+(row.delayDays===1?'':'s')} · {row.notes} nota{row.notes===1?'':'s'}</small></>:row.channel?.checked?<><b>Última consulta</b><small>{stamp(row.channel.checked)}</small></>:<small>Sin consulta verificable</small>}</div>{row.homepage&&<a href={row.homepage} target="_blank" rel="noopener noreferrer" title={'Visitar '+row.name} aria-label={'Visitar '+row.name}><ArrowUpRight size={16}/></a>}</div>)}</div>}
+  <a className="coverageAlertCta" href={'/alertas?caso='+encodeURIComponent(story.id)}><AlertTriangle size={19}/><div><strong>Ver alertas de cobertura</strong><small>Medios sin coincidencia, plazos y comparación por noticia.</small></div><ArrowUpRight size={17}/></a>
   <small className="coverageAuditCaveat">Una fuente accesible no garantiza un archivo exhaustivo. Sin coincidencia no prueba silencio deliberado, sesgo, financiamiento estatal ni falta de independencia. Los canales bloqueados o vencidos quedan fuera de las alertas.</small>
  </section>
 }
