@@ -8,7 +8,10 @@ try {
   p.on('pageerror',e=>errors.push(e.message));
   await p.goto('http://localhost:8791/');
   await p.getByRole('heading',{name:/Qué medios no registran cobertura/}).waitFor();
-  await p.getByText(/Monitoreo aún sin ingestas/).waitFor();
+  await p.getByText(/Edición histórica/).waitFor();
+  assert.equal(await p.locator(".thumbnail").count(),5);
+  await p.getByRole("button",{name:"Ver cobertura"}).click();
+  await p.getByRole("heading",{name:"Observatorio de medios"}).waitFor();
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   for(const route of ['/ranking','/observatorio','/fuentes','/metodologia']){
     await p.goto('http://localhost:8791'+route);
@@ -16,6 +19,8 @@ try {
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,route+' '+width);
   }
   assert.deepEqual(errors,[]);
+  await p.goto('http://localhost:8791/');await p.getByRole('heading',{name:/Qué medios no registran cobertura/}).waitFor();
+  if(width===390||width===1440)await p.screenshot({path:`/tmp/fusion-${width}.png`,fullPage:true});
   await p.close();
  }
  console.log('Navegación y responsive: 390, 768, 1440 px');

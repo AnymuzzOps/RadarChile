@@ -16,7 +16,7 @@ const NAV = [
 
 function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="Radar Chile, ir al inicio">
+    <a href="/" className="brand" aria-label="Radar Chile, ir al inicio">
       <span className="brand__mark">
         <span className="brand__dot" />
       </span>
@@ -24,7 +24,7 @@ function Brand() {
         <b>Radar Chile</b>
         <span>Observatorio</span>
       </span>
-    </Link>
+    </a>
   );
 }
 
@@ -64,7 +64,7 @@ function Header() {
         <div className="container container--wide site-header__inner">
           <Brand />
           <nav className="site-nav" aria-label="Navegación principal">
-            {NAV.map((item) => (
+            {NAV.map((item) => item.to==='/' ? <a href="/" key={item.to}>Inicio</a> : (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -99,7 +99,7 @@ function Header() {
             </button>
           </div>
           <nav aria-label="Navegación móvil">
-            {NAV.map((item) => (
+            {NAV.map((item) => item.to==='/' ? <a href="/" key={item.to}>Inicio</a> : (
               <NavLink
                 key={item.to}
                 to={item.to}

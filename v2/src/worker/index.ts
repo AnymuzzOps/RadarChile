@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { getEdition } from './edition';
 import { cors } from 'hono/cors';
 import type { D1Database, ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
 import { ANALYSIS_WINDOW_DAYS, SOURCES } from '../shared/sources';
@@ -88,6 +89,9 @@ app.get('/api/health', async (c) => {
   return c.json(health, health.ok ? 200 : 503);
 });
 
+app.get('/api/edition', async (c) => {
+ try {return c.json(await getEdition(createD1Db(c.env.DB),new Date()));} catch (error) {return handleError(c,error);}
+});
 app.get('/api/overview', async (c) => {
   try {
     const db = createD1Db(c.env.DB);

@@ -1,7 +1,7 @@
 name: RadarChile v2 · Validación
 on:
   push:
-    branches: [opencode-v2, main]
+    branches: [fusion-v2, opencode-v2, main]
     paths: ['v2/**', '.github/workflows/radar-v2.yml']
   pull_request:
     branches: [main]
@@ -44,6 +44,11 @@ jobs:
           curl -fsS http://localhost:8791/api/overview | node -e 'let d="";process.stdin.on("data",x=>d+=x).on("end",()=>{const j=JSON.parse(d);if(j.stats.sourcesTotal!==44)process.exit(1);console.log("44 fuentes configuradas. Estado vacío válido.");})'
           curl -fsS http://localhost:8791/ | grep -q 'Radar Chile'
           CHROME="$(command -v google-chrome)" node scripts/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: fusion-evidencia
+          path: /tmp/fusion-*.png
       - name: Diagnóstico de fuentes sin publicación
         timeout-minutes: 5
         continue-on-error: true

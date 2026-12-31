@@ -4,6 +4,7 @@ import '@fontsource-variable/manrope/index.css';
 import '@fontsource-variable/newsreader/opsz.css';
 import '@fontsource-variable/jetbrains-mono/index.css';
 import './styles.css';
+import './fusion-theme.css';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import RankingPage from './pages/RankingPage';

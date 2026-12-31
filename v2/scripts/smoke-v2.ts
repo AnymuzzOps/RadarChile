@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { getEdition } from '../src/worker/edition';
 import { getEventDetail, getOverview, getObservatory } from '../src/worker/queries';
 import { SOURCES } from '../src/shared/sources';
 import { normalizeParams, type SqlDb } from '../src/worker/db';
@@ -24,4 +25,5 @@ await db.run(`INSERT INTO event_sources(event_id,source_id,first_article_at,last
 const e=await getEventDetail(db,'test',now);assert.ok(e);assert.equal(e.mediaCount,1);assert.equal(e.auditedMedia,12);assert.equal(e.unknownMedia,7);assert.equal(e.coverageSummary.silent,11);assert.equal(e.coverage.find(x=>x.sourceId===media[12].id)?.status,'unavailable');
 const o=await getObservatory(db,now);assert.equal(o.summary.coveredPairs,1);assert.equal(o.summary.silentPairs,11);assert.equal(o.summary.unknownPairs,7);
 const h=await getOverview(db,now);assert.equal(h.ranking[0]?.auditedMedia,12);
+const edition=await getEdition(db,now);assert.equal(edition.direct,true);assert.equal(edition.cover[0],'test');assert.equal(edition.stories[0].coverage?.[media[12].name],'unavailable');assert.equal(edition.stories[0].count,1);assert.ok(edition.stories[0].credit);
 console.log('Migración SQL y API: medios detectados, no detectados y desconocidos separados correctamente.');
