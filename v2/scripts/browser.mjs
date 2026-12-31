@@ -47,6 +47,7 @@ try {
   await p.goto('http://localhost:8791/observatorio');
   await p.getByRole('heading',{name:'Observatorio de las 5 noticias',exact:true}).waitFor();
   const cards=p.locator('.editionObservatoryCard');
+  await cards.first().waitFor(); // The page heading renders before its asynchronous edition.
   assert.equal(await cards.count(),5);
   for(let n=0;n<5;n++){
     await cards.nth(n).click();
