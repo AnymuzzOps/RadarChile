@@ -1,4 +1,5 @@
 import type { Category, EventScope, ScoreBreakdown, SourceDefinition } from '../shared/types';
+import { assessPublicInterest } from '../shared/public-interest';
 import { REGIONS, TYPE_LABELS } from '../shared/sources';
 import { stripDiacritics } from './nlp';
 
@@ -369,6 +370,11 @@ export function classifyArticle(input: ClassificationInput): Classification {
     scores: {},
   });
 
+  const interest=assessPublicInterest({title,summary,urls:[url],region:regionInfo.region,sourceType:source.type,internationalHint:isInternationalPath||isInternationalCategory});
+  // Exclude obviously unrelated material at ingestion. Keep individual local
+  // incidents and commentary available as potential evidence of a broader event.
+  if(interest.level==='excluded'&&['fuera de Chile','vínculo no establecido','utilidad rutinaria','entretenimiento o deporte'].includes(interest.area))return reject('interes_publico_'+interest.area.replace(/[^a-z]+/gi,'_'));
+
   // Notas internacionales sin ninguna señal chilena quedan fuera, incluso si llegan por fuentes regionales.
   if ((isInternationalPath || isInternationalCategory) && !hasChileSignal) {
     return reject('internacional_sin_relevancia_chile', 'internacional');
@@ -376,10 +382,10 @@ export function classifyArticle(input: ClassificationInput): Classification {
 
   // Contenido de servicio, avisos laborales, deportes y agenda quedan fuera para cualquier fuente.
   for (const term of EXCLUDED_TITLE_TERMS) {
-    if (hasTerm(titleFold, term)) return reject('titulo_no_informativo');
+    if (interest.level!=='direct' && hasTerm(titleFold, term)) return reject('titulo_no_informativo');
   }
   for (const pattern of SERVICE_TITLE_PATTERNS) {
-    if (pattern.test(titleFold)) return reject('contenido_de_servicio');
+    if (interest.level!=='direct' && pattern.test(titleFold)) return reject('contenido_de_servicio');
   }
   // Notas de actividad de organismos oficiales (capacitaciones, talleres, participación en ferias) no son noticia.
   if (source.type === 'oficial') {
@@ -387,11 +393,11 @@ export function classifyArticle(input: ClassificationInput): Classification {
       /\b(capacit[oó]|talleres?|jornada de|particip[oó]|celebr[oó]|conmemor[oó]|expuso|present[oó] (avances|experiencias)|comparte (avances|experiencias)|avances en|avanzan en|reabre sus puertas|trabaja en|beneficiar[áa]n a|beneficia a|realiz[oó] (una|un) (jornada|taller|operativo|feria))\b/;
     const alertAction =
       /\b(alerta|declara|declaran|sanciona|formula cargos|proh[ií]be|suspende|clausura|detecta|reporta|informa|confirma|balance|cifra|evacua|fiscaliza|inicia|extiende|mantiene|actualiza|activa|infracciona|resuelve|ordena)\b/;
-    if (activity.test(titleFold) && !alertAction.test(titleFold)) return reject('nota_de_actividad');
+    if (interest.level!=='direct' && activity.test(titleFold) && !alertAction.test(titleFold)) return reject('nota_de_actividad');
   }
   if (source.type !== 'oficial') {
-    if (EXCLUDED_PATH.test(path)) return reject('seccion_no_informativa');
-    if (categories.some((c) => EXCLUDED_CATEGORIES.has(c))) return reject('categoria_excluida');
+    if (interest.level!=='direct' && EXCLUDED_PATH.test(path)) return reject('seccion_no_informativa');
+    if (interest.level!=='direct' && categories.some((c) => EXCLUDED_CATEGORIES.has(c))) return reject('categoria_excluida');
   }
 
   const scores: Partial<Record<Category, number>> = {};
@@ -460,7 +466,7 @@ export function classifyArticle(input: ClassificationInput): Classification {
       'fichaje', 'goles', 'copa', 'torneo', 'liga', 'deportes', 'tenis', 'basquetbol', 'boxeo', 'ufc',
       'formula 1', 'nba', 'nfl', 'moto', 'rally', 'mundial de futbol', 'eliminatorias',
     ]);
-    if (sportsSignals >= 2 && bestCategory !== 'politica' && bestCategory !== 'economia') {
+    if (interest.level!=='direct' && sportsSignals >= 2 && bestCategory !== 'politica' && bestCategory !== 'economia') {
       return reject('deportes_por_titular', bestCategory);
     }
   }
