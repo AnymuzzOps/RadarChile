@@ -7,6 +7,7 @@ export interface EventStart {
   sourceUrl: string;
 }
 const starts:Record<string,EventStart> = {
+  'actual-listeria':{day:'2026-12-30',label:'Alerta alimentaria pública emitida por Minsal',sourceName:'Ministerio de Salud',sourceUrl:'https://www.minsal.cl/minsal-informa-alerta-alimentaria-por-presencia-de-listeria-en-queso-de-cabeza-marca-cecinas-hinojosa-limitada-distribuido-en-3-regiones-del-pais/'},
   'actual-los-bronces':{day:'2026-11-25',label:'Primer derrame documentado y notificado a la SMA',sourceName:'SMA · expediente de fiscalización',sourceUrl:'https://snifa.sma.gob.cl/General/Descargar/1104458097#page=79'},
   'actual-lampa':{day:'2026-12-30',label:'Inicio del incendio forestal Lamparaíso',sourceName:'Cooperativa',sourceUrl:'https://cooperativa.cl/noticias/pais/desastres-naturales/incendios-forestales/incendio-forestal-en-lampa-consume-295-hectareas-y-se-mantiene-bajo/2026-12-31/123553.html'},
   'actual-paine':{day:'2026-12-31',label:'Incendio en Paine',sourceName:'T13',sourceUrl:'https://www.t13.cl/noticia/nacional/incendio-paine-dejo-tres-adultos-menor-edad-fallecidos-tres-casas-destruidas-31-12-2026'},

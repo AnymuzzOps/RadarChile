@@ -1626,3 +1626,5 @@ body{margin:0;background:var(--back);}
 .editionMain .prose p{line-height:1.7}
 
 .heroMiniGraph{position:relative}.heroMiniHit{cursor:crosshair}.heroMiniTooltip{position:absolute;z-index:3;left:50%;top:0;transform:translateX(-50%);width:min(245px,98%);padding:9px 11px;border-radius:9px;border:1px solid #62e6c750;background:#0b1822f5;color:#f8fafa;pointer-events:none;box-shadow:0 8px 24px #0006;font-size:11px;line-height:1.35}.heroMiniTooltip strong{display:block;font-size:12px}.heroMiniTooltip small{font-size:10px;margin:2px 0;color:#bdcbd0}.heroMiniTooltip>div{display:grid;gap:2px;margin:6px 0}.heroMiniTooltip>div>span{display:flex;justify-content:space-between;gap:8px}.heroMiniTooltip b{color:#62e6c7}
+
+.appHeader nav{gap:clamp(12px,1.7vw,30px)}.appHeader nav>a.navAlerts{gap:4px}.navAlertsCount{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;line-height:1;width:16px;height:16px;border-radius:50%;background:#d3913c;color:#0b151e;flex-shrink:0}.menuList .navAlertsCount{margin-left:3px}@media(min-width:1001px) and (max-width:1250px){.appHeader nav>a{font-size:12px}.appHeader nav{gap:12px}}

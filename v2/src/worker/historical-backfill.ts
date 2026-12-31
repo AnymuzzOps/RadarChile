@@ -14,6 +14,7 @@ const specific:Record<string,string>={
  'actual-kimun':'Kimün',
  'actual-cobre':'cobre refinado arancel',
  'actual-lampa':'incendio Lampa',
+ 'actual-listeria':'listeria queso de cabeza',
  'actual-paine':'incendio Paine',
  'actual-peajes':'peajes TAG',
 };
@@ -33,6 +34,7 @@ export function historicalMatch(story:Pick<Story,'id'|'title'|'articles'|'eventS
  const title=fold(item.title), context=fold(item.title+' '+item.summary);
  if(story.id==='actual-kimun')return /kimun|kimún/.test(context)&&/convenio|juicio|investigacion|ancalao|querella/.test(context);
  if(story.id==='actual-cobre')return /cobre/.test(title)&&/arancel|gravamen|tarifa/.test(context)&&/refinado|catodo/.test(context);
+ if(story.id==='actual-listeria')return /listeria/.test(title)&&/queso de cabeza|hinojosa/.test(context);
  if(story.id==='actual-los-bronces')return /los bronces|mapocho/.test(title)&&/derram|contamina|emergencia|anglo american|minera/.test(context);
  if(story.id==='actual-lampa'||story.id==='actual-paine')return /incendio|fuego/.test(title)&&new RegExp('\\b'+story.id.slice(7)+'\\b').test(title)&&!/torres del paine/.test(title);
  if(story.id==='actual-peajes')return /peaje|tag/.test(title)&&/2027/.test(context);
@@ -56,7 +58,7 @@ export function mergeArchive(story:Story,records:Article[]){
  story.media=[...new Set([...story.media,...sources])];
  story.coverage={...story.coverage,...Object.fromEntries(sources.map(s=>[s,'covered' as const]))};
 }
-/** Daily, bounded archive lookup for whichever cases reach the rotating cover.
+/** Bounded archive lookup for rotating cover cases; recheck urgent cases every six hours, others daily.
  * Only public WordPress RSS search endpoints, via the existing robots-aware
  * fetcher. No crawling blocked paths; evidence is cached in the same SQLite
  * database as hourly observations. Ranking scores never use archival volume. */
@@ -71,9 +73,11 @@ export async function enrichHistoricalCoverage(db:SqlDb,edition:Edition,now:Date
   if(!story||!story.articles.length)continue;
   const query=archiveQuery(story);
   const prior=await db.first<{checked_at:string}>('SELECT checked_at FROM historical_checks WHERE story_id=?',[id]);
-  if(query&&(!prior||now.getTime()-Date.parse(prior.checked_at)>=DAY)){
+  const interval=story.publicInterest?.area==='salud, ambiente o emergencia'?6*3600000:DAY;
+  if(query&&(!prior||now.getTime()-Date.parse(prior.checked_at)>=interval)){
     const candidates=SOURCES.filter(s=>wpIds.includes(s.id)&&liveNames.has(s.name)&&(s.type==='nacional'||s.region===story.region));
-    const sources=[...candidates.filter(s=>s.type==='regional'),...candidates.filter(s=>s.type==='nacional')].slice(0,3);
+    const covered=new Set(story.articles.map(a=>a.source));
+    const sources=[...candidates].sort((a,b)=>Number(covered.has(a.name))-Number(covered.has(b.name))||Number(b.type==='regional')-Number(a.type==='regional')).slice(0,4);
     let found=0,successful=0;
     let start=story.eventStart??eventStartFor(id);
     const oldDays=start?Math.max(30,Math.ceil((now.getTime()-Date.parse(start.day+'T00:00:00Z'))/DAY)+1):30;
