@@ -1,5 +1,5 @@
 {
-  "requestedAt": "2026-12-31T19:54:56.161Z",
-  "test": true,
-  "reason": "Validar respaldo independiente del cron"
+  "requestedAt": "2026-12-31T20:58:18.650Z",
+  "test": false,
+  "reason": "Edición vencida; respaldo horario"
 }
