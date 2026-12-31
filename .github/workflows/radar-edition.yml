@@ -2,6 +2,9 @@ name: Radar Chile · Actualizar noticias
 on:
   schedule:
     - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths: ['v2/src/worker/**', 'v2/src/shared/**', 'v2/scripts/publish-edition.ts', '.github/workflows/radar-edition.yml']
   workflow_dispatch:
 permissions:
   contents: read
