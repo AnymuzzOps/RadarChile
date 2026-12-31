@@ -47,7 +47,9 @@ export function historicalMatch(story:Pick<Story,'id'|'title'|'articles'|'eventS
 function key(a:Pick<Article,'source'|'link'>){return a.source.replace(/^www\./,'')+'|'+a.link.replace(/\?.*$/,'').replace(/\/amp\//,'/').replace(/\/$/,'');}
 export function mergeArchive(story:Story,records:Article[]){
  const seen=new Set(story.articles.map(key));
- for(const a of records){if(!seen.has(key(a))){seen.add(key(a));story.articles.push(a);story.refs.push(a.ref);}}
+ const titleKey=(a:Article)=>a.source.toLowerCase()+'|'+fold(a.title).replace(/[^a-z0-9]+/g,' ').trim();
+ const seenTitles=new Set(story.articles.map(titleKey));
+ for(const a of [...records].sort((x,y)=>Date.parse(x.date)-Date.parse(y.date))){const t=titleKey(a);if(!seen.has(key(a))&&!seenTitles.has(t)){seen.add(key(a));seenTitles.add(t);story.articles.push(a);story.refs.push(a.ref);}}
  story.articles.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
  const sources=[...new Set(story.articles.filter(a=>!a.official).map(a=>a.source))];
  story.count=sources.length;
