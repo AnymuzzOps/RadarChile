@@ -18,6 +18,21 @@ try {
   await p.getByRole("button",{name:"% del día"}).click();
   assert.equal(await p.getByRole("button",{name:"% del día"}).getAttribute("aria-pressed"),"true");
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  // Long case: the documented day (before first press coverage) must be visible
+  // at every viewport, and the full series must not overflow internally.
+  await p.goto('http://localhost:8791/?caso=actual-los-bronces');
+  await p.getByRole('button',{name:'Ver cobertura'}).click();
+  const chart=p.locator('.coverageChart');
+  await chart.waitFor();
+  assert.ok(await chart.locator('.coverageDay').count()>=36,'Missing dates in full timeline');
+  await chart.locator('.coverageStartCard').click();
+  assert.equal(await chart.locator('.coverageDay[data-day="2026-11-25"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await chart.locator('.coverageStartCard b').innerText(),'0 publicaciones');
+  assert.equal(await chart.locator('.coveragePlotBody').evaluate(el=>el.scrollWidth<=el.clientWidth+2),true,'Graph overflows at '+width);
+  assert.equal(await chart.locator('.coverageBars').evaluate(el=>[...el.querySelectorAll('.coverageDay')].every(d=>d.getBoundingClientRect().left>=el.getBoundingClientRect().left-1&&d.getBoundingClientRect().right<=el.getBoundingClientRect().right+1)),true,'Dates clipped at '+width);
+  await chart.locator('.coveragePeakCard').click();
+  assert.equal(await chart.locator('.coverageDay.isPeak.isActive').count(),1);
+  if(width===390||width===1440)await chart.screenshot({path:`/tmp/fusion-coverage-${width}.png`});
   for(const route of ['/ranking','/observatorio','/fuentes','/metodologia']){
     await p.goto('http://localhost:8791'+route);
     await p.locator('h1').first().waitFor();
