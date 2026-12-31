@@ -9,6 +9,12 @@ Plataforma de monitoreo de medios en Chile con React, TypeScript, Workers y D1. 
 - El plan de costos y las limitaciones se detallan en [VIABILIDAD.md](VIABILIDAD.md). El despliegue de prueba se hizo con D1 y Workers locales. No hay un dominio público, cuenta remota configurada ni servicios pagados.
 - Las imágenes son fotografías de contexto con licencia documentada. La portada de Los Bronces usa una fotografía de Torres del Paine rotulada como referencial. No es una foto de la mina. Ver [créditos](FOTOGRAFIAS.md).
 
+## Vista pública (GitHub Pages)
+
+Abre [RadarChile](https://anymuzzops.github.io/RadarChile/) para explorar la edición histórica del 19 al 21 de diciembre de 2026. El flujo `Vista RadarChile en GitHub Pages` usa la compilación autocontenida de `offline.ts`, no requiere tokens ni base de datos y comprueba la navegación en la subruta `/RadarChile/` antes de desplegar. En Settings → Pages, selecciona GitHub Actions como origen.
+
+Esta vista es de archivo: permite navegar, comparar cobertura, buscar, guardar y consultar fuentes y metodología. No incluye monitor en tiempo real, panel administrativo ni actualizaciones desde Cloudflare. El backend completo mantiene su flujo separado y su condición `DEPLOY_ENABLED`.
+
 ## Integración y despliegue continuo
 
 [GitHub Actions](.github/workflows/deploy.yml) valida PR hacia main, pushes a main y ejecuciones manuales. Ejecuta npm ci, typecheck, pruebas, compilación, Chromium, migraciones locales y empaquetado sin publicar. Solo main puede desplegar tras superar todas las comprobaciones.

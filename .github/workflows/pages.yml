@@ -1,0 +1,76 @@
+name: Vista RadarChile en GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["README.md", "CLOUDFLARE.md", "PRUEBAS.md", "VIABILIDAD.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: radarchile-pages
+  cancel-in-progress: true
+jobs:
+  build-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Generar vista histórica autocontenida
+        run: |
+          mkdir -p .local/pages-preview/RadarChile
+          node --experimental-strip-types offline.ts .local/pages-preview/RadarChile/index.html
+          touch .local/pages-preview/RadarChile/.nojekyll
+          grep -q 'window.radarArchive=' .local/pages-preview/RadarChile/index.html
+          if grep -qE '<script[^>]*src="/assets/|<link[^>]*href="/assets/' .local/pages-preview/RadarChile/index.html; then
+            echo "La vista todavía requiere assets fuera de su subruta"
+            exit 1
+          fi
+      - name: Comprobar navegación en la subruta de GitHub Pages
+        run: |
+          export CHROME="$(command -v google-chrome)"
+          test -x "$CHROME"
+          python3 -m http.server 3541 --bind 127.0.0.1 --directory .local/pages-preview &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3541/RadarChile/ >/dev/null
+          npm run test:browser -- http://127.0.0.1:3541/RadarChile/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radarchile-capturas
+          path: |
+            .local/hero*.png
+            .local/panel*.png
+          if-no-files-found: warn
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .local/pages-preview/RadarChile
+  deploy-pages:
+    needs: build-preview
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Verificar vista publicada
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --location --retry 12 --retry-all-errors --retry-delay 5 "$PAGE_URL" -o /tmp/radar-live.html
+          grep -q 'RadarChile · Observatorio de medios' /tmp/radar-live.html
+          grep -q 'window.radarArchive=' /tmp/radar-live.html
