@@ -28,5 +28,5 @@ test('archive keeps article dates and links, deduplicates, and cannot alter impo
  const a=article('2026-12-31T15:00:00Z');
  const b=article('2025-07-30T15:00:00Z','Otro','https://example.com/old');
  const story={score:71,articles:[a],refs:[a.ref],media:['Medio'],count:1} as Story;
- mergeArchive(story,[b,b,a]);assert.equal(story.articles.length,2);assert.equal(story.articles[0].date,b.date);assert.equal(story.count,2);assert.equal(story.score,71);
+ mergeArchive(story,[b,b,a,{...b,ref:'other-feed',link:'https://example.com/duplicate',date:'2025-07-31T15:00:00Z'}]);assert.equal(story.articles.length,2);assert.equal(story.articles[0].date,b.date);assert.equal(story.count,2);assert.equal(story.score,71);
 });
