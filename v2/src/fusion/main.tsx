@@ -1,7 +1,7 @@
 import { asset, readEdition } from './assets'
 import { StoryImage } from './story-image'
 import { displayStoryPhoto } from '../shared/story-photos'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowDown,
@@ -33,6 +33,11 @@ import { Dashboard, ArticleLink } from './dashboard'
 import { HeroCoverage } from './hero-coverage'
 import { coverageInsight,formatDay } from '../shared/coverage-insight'
 import './style.css'
+import { EditionPage } from './edition-page'
+import { Ranking } from './ranking'
+import { Observatory } from './observatory'
+import { SourcesPage } from './sources-page'
+import { publicSection, publicSections, type PublicSection } from './routes'
 
 type Panel = 'Buscar' | 'Guardados' | 'Fuentes' | 'Metodología' | 'Menú' | 'Compartir' | 'Prioridad'
 const currentId = () => new URLSearchParams(location.search).get('caso')
@@ -45,16 +50,26 @@ const stored = () => {
 }
 function App({ data: initial }: { data: Edition }) {
   const [data, update] = useState(initial)
+  const [loading,setLoading] = useState(false)
+  const [error,setError] = useState(false)
+  const inFlight = useRef(false)
+  const refresh=useCallback(async()=>{
+    if(inFlight.current)return
+    inFlight.current=true;setLoading(true)
+    try{update(await readEdition());setError(false)}
+    catch{setError(true)}
+    finally{inFlight.current=false;setLoading(false)}
+  },[])
   useEffect(() => {
     if (window.radarArchive) return
     const timer = setInterval(() => {
-      if (!document.hidden && !document.querySelector('dialog[open]'))
-        readEdition()
-          .then(update)
-          .catch(() => {})
+      if (!document.hidden && !document.querySelector('dialog[open]')) void refresh()
     }, 180000)
     return () => clearInterval(timer)
-  }, [])
+  }, [refresh])
+  const [route,setRoute]=useState<{section:PublicSection;href:string;scroll?:number}>(()=>({section:publicSection(location.pathname)??'portada',href:location.href}))
+  const activePage=publicSections.find(p=>p.id===route.section)!
+  const scrollPositions=useRef(new Map<string,number>())
   const cover = data.cover.map((id) => data.stories.find((s) => s.id === id)!)
   const [id, select] = useState(currentId() || cover[0].id)
   const story = data.stories.find((s) => s.id === id) || cover[0]
@@ -72,36 +87,98 @@ function App({ data: initial }: { data: Edition }) {
   const [saved, save] = useState<string[]>(stored)
   const [paused, pause] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches || !!currentId())
   useEffect(() => {
-    if (!paused && idx < 0 && cover[0]) select(cover[0].id)
+    if (route.section==='portada' && !paused && idx < 0 && cover[0]) select(cover[0].id)
   }, [data])
   const [section, changeTab] = useState(1)
-  const [inHero, setInHero] = useState(true)
+  const [inHero, setInHero] = useState(route.section==='portada')
   const [copied, copy] = useState(false)
   const startX = useRef(0),
     dialog = useRef<HTMLDialogElement>(null),
     dash = useRef<HTMLElement>(null)
-  useEffect(()=>{
-    if(new URLSearchParams(location.search).get('vista')==='cobertura'){
-      requestAnimationFrame(()=>{const target=dash.current;if(target){window.scrollTo({top:target.offsetTop-65,behavior:'instant'});setInHero(false);}});
-    }
-  },[]);
   const link = window.radarArchive
     ? story.articles.find((a) => story.evidence.includes(a.ref))!.link
-    : location.origin + location.pathname + '?caso=' + story.id
-  function navigate(tab: number) {
-    if (tab) changeTab(tab)
+    : location.origin + '/?caso=' + encodeURIComponent(story.id)
+  function closePanel(){
     setPanel(null)
+    dialog.current?.close()
+    document.body.style.overflow=''
+  }
+  function scrollTarget(target:Element|null){
+    return target ? Math.max(0,target.getBoundingClientRect().top+window.scrollY-(document.querySelector('header')?.getBoundingClientRect().height??68)-12) : 0
+  }
+  function applyRoute(url:URL,restored?:number){
+    const next=publicSection(url.pathname)
+    if(!next)return
+    closePanel()
+    if(next==='portada'){
+      const requested=url.searchParams.get('caso')
+      select(requested&&data.stories.some(s=>s.id===requested)?requested:cover[0].id)
+      pause(Boolean(requested)||matchMedia('(prefers-reduced-motion: reduce)').matches)
+      changeTab(1)
+    }
+    setInHero(next==='portada'&&url.searchParams.get('vista')!=='cobertura')
+    setRoute({section:next,href:url.href,scroll:restored})
+  }
+  function go(href:string){
+    const url=new URL(href,location.href)
+    if(url.origin!==location.origin||!publicSection(url.pathname)){location.assign(url.href);return}
+    scrollPositions.current.set(location.href,window.scrollY)
+    if(url.href!==location.href)history.pushState(null,'',url.href)
+    applyRoute(url)
+  }
+  useEffect(()=>{
+    const old=history.scrollRestoration
+    history.scrollRestoration='manual'
+    const remember=()=>scrollPositions.current.set(location.href,window.scrollY)
+    const previous=()=>{const url=new URL(location.href);applyRoute(url,scrollPositions.current.get(url.href))}
+    const internalLink=(event:MouseEvent)=>{
+      if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||window.radarArchive)return
+      const anchor=(event.target as Element|null)?.closest?.('a[href]') as HTMLAnchorElement|null
+      if(!anchor||anchor.hasAttribute('download')||anchor.target&&anchor.target.toLowerCase()!=='_self')return
+      const url=new URL(anchor.href)
+      if(url.origin!==location.origin||!publicSection(url.pathname))return
+      if(url.pathname===location.pathname&&url.search===location.search&&url.hash)return
+      event.preventDefault();go(url.href)
+    }
+    document.addEventListener('click',internalLink)
+    window.addEventListener('popstate',previous)
+    window.addEventListener('scroll',remember,{passive:true})
+    return()=>{document.removeEventListener('click',internalLink);window.removeEventListener('popstate',previous);window.removeEventListener('scroll',remember);history.scrollRestoration=old}
+  })
+  useLayoutEffect(()=>{
+    const url=new URL(route.href)
+    document.title=route.section==='portada'?activePage.title:activePage.title+' | RadarChile'
+    let top=route.scroll
+    if(top===undefined){
+      if(route.section==='portada'&&url.searchParams.get('vista')==='cobertura')top=scrollTarget(dash.current)
+      else if(url.hash){
+        try{top=scrollTarget(document.getElementById(decodeURIComponent(url.hash.slice(1))))}catch{top=0}
+      }else top=0
+    }
+    window.scrollTo({top,behavior:'instant'})
+  },[route])
+  function navigate(tab: number) {
+    if (route.section!=='portada'){
+      go('/?caso='+encodeURIComponent(story.id)+(tab?'&vista=cobertura':''))
+      return
+    }
+    if (tab) changeTab(tab)
+    closePanel()
     requestAnimationFrame(() =>
       window.scrollTo({
-        top: tab ? dash.current!.offsetTop - 65 : 0,
+        top: tab ? scrollTarget(dash.current) : 0,
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       }),
     )
   }
   function choose(s: Story, tab?: number) {
+    if(route.section!=='portada'){
+      go('/?caso='+encodeURIComponent(s.id)+(tab?'&vista=cobertura':''))
+      return
+    }
     select(s.id)
     pause(true)
-    if (!window.radarArchive) history.replaceState(null, '', '?caso=' + s.id)
+    if (!window.radarArchive) history.replaceState(history.state, '', '?caso=' + encodeURIComponent(s.id))
     if (tab !== undefined) navigate(tab)
   }
   function shift(d: number) {
@@ -122,18 +199,18 @@ function App({ data: initial }: { data: Edition }) {
     }
   }
   useEffect(() => {
-    const onScroll = () => setInHero(window.scrollY < dash.current!.offsetTop * 0.5)
+    const onScroll = () => setInHero(route.section==='portada'&&Boolean(dash.current&&window.scrollY < dash.current.offsetTop * 0.5))
     onScroll()
-    window.addEventListener('scroll', onScroll)
+    window.addEventListener('scroll', onScroll,{passive:true})
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [route.section])
   useEffect(() => {
-    if (paused || panel || !inHero || idx < 0 || cover.length < 2) return
+    if (route.section!=='portada' || paused || panel || !inHero || idx < 0 || cover.length < 2) return
     const t = setInterval(() => {
       if (!document.hidden && window.scrollY < 80) select(cover[(idx + 1) % cover.length].id)
     }, 15000)
     return () => clearInterval(t)
-  }, [paused, panel, inHero, idx])
+  }, [paused, panel, inHero, idx, route.section, data])
   useEffect(() => {
     if (panel) {
       dialog.current?.showModal()
@@ -147,7 +224,7 @@ function App({ data: initial }: { data: Edition }) {
   }, [panel])
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
-      if (panel || !inHero || e.metaKey || e.ctrlKey || e.altKey) return
+      if (panel || route.section!=='portada' || !inHero || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') shift(e.key === 'ArrowRight' ? 1 : -1)
       if (e.key === '/') {
         e.preventDefault()
@@ -171,24 +248,16 @@ function App({ data: initial }: { data: Edition }) {
           ].join(' '),
         ).includes(words(query.trim())),
   )
-  const nav = (
-    <>
-      <button className={inHero?'current':''} onClick={()=>navigate(0)}>Portada</button>
-      <a href="/ranking">Ranking</a>
-      <a href="/observatorio">Observatorio</a>
-      <a href="/fuentes">Fuentes</a>
-      <button onClick={() => open('Metodología')}>Metodología</button>
-    </>
-  )
+  const nav = publicSections.map(page=><a key={page.id} href={page.href} className={route.section===page.id?'current':''} aria-current={route.section===page.id?'page':undefined}>{page.label}</a>)
   return (
     <>
-      <header className={inHero ? '' : 'solid'}>
+      <header className="solid appHeader">
         <div className="wrap head">
-          <button className="brand" onClick={() => navigate(0)}>
+          <a className="brand" href="/" aria-label="RadarChile, inicio">
             <img src={asset('/radar.svg')} width="39" alt="" />
             Radar<span>Chile</span>
-          </button>
-          <nav>{nav}</nav>
+          </a>
+          <nav aria-label="Navegación principal">{nav}</nav>
           <div className="tools">
             <button className="icon" aria-label="Buscar" onClick={() => open('Buscar')}>
               <Search />
@@ -203,7 +272,7 @@ function App({ data: initial }: { data: Edition }) {
           </div>
         </div>
       </header>
-      <main>
+      {route.section==='portada'?<main id="contenido">
         <section
           className="hero"
           aria-label="Portada de Chile"
@@ -343,14 +412,73 @@ function App({ data: initial }: { data: Edition }) {
             sources={() => open('Fuentes')}
           />
         </section>
-      </main>
+      </main>:<EditionPage title={activePage.title} subtitle={activePage.subtitle} edition={data} error={error} loading={loading} refresh={()=>void refresh()}>
+        {route.section==='ranking'&&<Ranking key={route.href} edition={data}/>}
+        {route.section==='observatorio'&&<Observatory key={route.href} edition={data}/>}
+        {route.section==='fuentes'&&<SourcesPage edition={data}/>}
+        {route.section==='metodologia'&&<div className="prose">
+              <h3>Qué medimos</h3>
+              <p>
+                El motor principal consulta canales directos de medios y organismos de Chile. El panel de
+                fuentes registra disponibilidad e intervalos. Si no hay fichas directas publicadas se
+                presenta una edición de archivo identificada. El archivo histórico recoge una selección a
+                partir de {data.total.toLocaleString('es-CL')} registros de 20 medios recopilados por Kimün
+                Noticias Chile del 19 al 21 de diciembre de 2026. Corte del archivo a las 12:47 h del día
+                21, hora de Santiago. La selección reúne siete acontecimientos en Chile. No es un monitoreo
+                en vivo.
+              </p>
+              <a
+                className="link"
+                href={
+                  'https://github.com/lramirezq/kimun-noticias-chile/blob/' +
+                  data.commit +
+                  '/data/news.json'
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                Archivo de origen en GitHub <ExternalLink size={16} />
+              </a>
+              <h3>Cómo interpretarlo</h3>
+              <p>
+                Una publicación cuenta una vez por medio y enlace. También se eliminan títulos idénticos del
+                mismo medio y día UTC. Las coincidencias se agrupan por tema, lugar y fecha. Un artículo
+                puede reproducir información de otra fuente. Las fuentes oficiales se separan del conteo de
+                medios.
+              </p>
+              <p>
+                «Sin detección» significa que no identificamos una nota en esta selección. El canal puede
+                ser parcial o tener interrupciones. No permite concluir que un medio omitió el hecho ni
+                atribuirle motivos.
+              </p>
+              <p>
+                La referencia es la primera marca de tiempo de cada grupo. Si falta la fecha, Kimün puede
+                usar la hora de lectura. Las diferencias son aproximadas y no miden la demora real desde el
+                suceso. La fecha en portada indica la última publicación incluida. Todas las horas se
+                muestran en Santiago. Algunos enlaces pasan por Google Noticias.
+              </p>
+              <h3>Prioridad editorial</h3>
+              <p>
+                En directo se pondera gravedad (30 %), urgencia (20 %), impacto social (20 %), ambiental (15 %) y económico (15 %). Cada dimensión se expresa de 0 a 100. El archivo histórico usa su valoración original de 0 a 4. La popularidad no determina relevancia.
+              </p>
+              <p>
+                La valoración puede revisarse. En el monitor se estima por categoría hasta la revisión
+                editorial. Los resúmenes de portada se elaboraron a partir de los titulares y las bajadas
+                enlazadas. El motor combina similitud textual y entidades para agrupar publicaciones. Las fichas automáticas son provisionales; verifica siempre los enlaces originales.
+              </p>
+              <h3>Imágenes</h3>
+              <p>Se muestra una imagen publicada por un medio en una nota vinculada al acontecimiento. RadarChile conserva su enlace y atribución; la imagen no constituye por sí sola una verificación independiente del lugar o de la fecha.</p>
+              <p>Si no hay una foto verificable del acontecimiento, no se muestran imágenes genéricas.</p><h3>Datos abiertos</h3><p>La edición pública incluye los acontecimientos, sus publicaciones originales y el estado de cada fuente.</p><a className="link" href="/api/edition" target="_blank" rel="noopener noreferrer">Consultar edición JSON <ExternalLink size={16}/></a><p>También están disponibles las rutas de datos técnicos y la documentación de la API.</p><a className="link" href="/datos">Datos y API <ArrowUpRight size={16}/></a>
+            </div>}
+      </EditionPage>}
       <footer className="wrap">
-        <button onClick={() => navigate(0)}>RadarChile ↑</button>
+        <a href="/">RadarChile ↑</a>
         <a href="/ranking" className="link">Ranking completo ↗</a>
         <a href="/observatorio" className="link">Observatorio de las 5 noticias ↗</a>
-        <button onClick={() => open('Metodología')}>
+        <a href="/fuentes" className="link">Estado de fuentes</a>
+        <a href="/metodologia">
           Metodología y datos <ArrowUpRight size={16} />
-        </button>
+        </a>
       </footer>
       <dialog
         ref={dialog}

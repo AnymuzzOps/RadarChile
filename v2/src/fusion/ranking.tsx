@@ -1,4 +1,3 @@
-import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { ArrowUpRight, ChartNoAxesColumn, ChevronDown, MapPin, Search, SlidersHorizontal } from 'lucide-react';
 import type { Edition,Story } from '../shared/edition';
@@ -8,7 +7,6 @@ import { coverageInsight,formatDay } from '../shared/coverage-insight';
 import { StoryImage } from './story-image';
 import { displayStoryPhoto } from '../shared/story-photos';
 import { full,plural } from './utils';
-import { EditionPage } from './edition-page';
 const SORTS:{value:RankSort,label:string}[]=[{value:'relevance',label:'Importancia y actualidad'},{value:'recent',label:'Más recientes'},{value:'articles',label:'Más medios detectados'},{value:'coverage',label:'Menor cobertura evaluada'},{value:'urgency',label:'Urgencia'},{value:'severity',label:'Gravedad'}];
 const PAGE_SIZE=24;
 const defaultFilters:RankFilters={q:'',category:'',region:'',period:'7',sort:'relevance',undercovered:false};
@@ -30,7 +28,7 @@ function RankingRow({story:s,rank,current}:{story:Story;rank:number;current:bool
   <a className="editionRankAction" href={'/?caso='+encodeURIComponent(s.id)+'&vista=cobertura'} aria-label={'Ver cobertura: '+s.title}><ChartNoAxesColumn size={17}/> <span>Ver cobertura</span><ArrowUpRight size={14}/></a>
  </article>;
 }
-function Ranking({edition}:{edition:Edition}){
+export function Ranking({edition}:{edition:Edition}){
  const [filters,setFilters]=useState<RankFilters>(initialFilters);
  const [limit,setLimit]=useState(PAGE_SIZE);
  const [advanced,setAdvanced]=useState(false);
@@ -55,4 +53,3 @@ function Ranking({edition}:{edition:Edition}){
   {limit<items.length&&<button className="editionMore" type="button" onClick={()=>setLimit(v=>v+PAGE_SIZE)}>Mostrar más · {items.length-limit} restantes <ChevronDown size={18}/></button>}
  </>;
 }
-createRoot(document.getElementById('root')!).render(<EditionPage title="Ranking completo" subtitle="Las noticias de la edición actual, ordenadas por relevancia. Explora la cobertura de cada acontecimiento." section="ranking">{edition=><Ranking edition={edition}/>}</EditionPage>);
